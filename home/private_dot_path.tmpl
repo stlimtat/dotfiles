@@ -1,31 +1,24 @@
 
-#!/usr/bin/zsh
-{{- if eq .chezmoi.os "Darwin" }}
+{{- if and (eq .chezmoi.os "Darwin") (eq .chezmoi.arch "amd64") }}
+#!/usr/bin/env zsh
 # Set PATH, MANPATH, etc., for Homebrew.
-eval "$(/usr/local/bin/brew shellenv)"
-# export PATH="${HOME}/bin:$PATH"
 eval "$(/usr/local/bin/malt shellenv)"
-export HOMEBREW_PREFIX=/opt/local
-export MALT_PREFIX=/opt/malt
+export BREW_PREFIX=/opt/local
 export MACPORT_PREFIX=/opt/local
-{{ end -}}
-
-
-case ":$PATH:" in
-  *":/opt/malt/bin:"*) ;;
-  *) export PATH="/opt/malt/bin:/opt/malt/sbin:$PATH" ;;
-esac
-PATH=${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin:$PATH
-PATH=${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin:$PATH
-export PATH=${HOME}/bin:$PATH
+export MALT_PREFIX=/opt/malt
 
 # Read by every zsh, interactive or not. Non-interactive shells (Claude Code's
 # terminal, scripts, `uv run`) never read .zshrc, so tools installed under Malt
 # were invisible to them. Guarded so .zshrc's own prepend doesn't duplicate it.
 case ":$PATH:" in
-  *":/opt/malt/bin:"*) ;;
-  *) export PATH="/opt/malt/bin:/opt/malt/sbin:$PATH" ;;
+  *":${MACPORT_PREFIX}:"*) ;;
+  *) export PATH="${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin:$PATH" ;;
 esac
+case ":$PATH:" in
+  *":${MALT_PREFIX}:"*) ;;
+  *) export PATH="${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin:$PATH" ;;
+esac
+{{ end -}}
 
 # gh through 1Password everywhere: a shim ahead of the real gh (see the shim).
 case ":$PATH:" in

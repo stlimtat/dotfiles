@@ -1,23 +1,7 @@
-[tools]
-bun = "latest"
-go = "latest"
-"go:github.com/kunchenguid/treehouse" = "latest"
-node = "lts"
-"npm:chrome-devtools-axi" = "latest"
-"npm:gh-axi" = "latest"
-"npm:gnhf" = "latest"
-python = "3.12"
-uv = "latest"
-
-[env]
-_.python.venv = { create = false, path = ".venv", uv_create_args = [
-  "--seed",
-  "--system-site-packages",
-] }
-UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
-
-[settings]
-python.uv_venv_auto = "source"
-
-[settings.npm]
-package_manager = "bun"
+{{- /* chezmoi:modify-template */ -}}
+{{- $existing := dict -}}
+{{- if .chezmoi.stdin -}}
+  {{- $existing = fromToml .chezmoi.stdin -}}
+{{- end -}}
+{{- $merged := mergeOverwrite (deepCopy $existing) .mise_config -}}
+{{- toToml $merged -}}
