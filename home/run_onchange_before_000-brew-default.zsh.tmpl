@@ -1,6 +1,10 @@
 {{- if eq .chezmoi.os "darwin" -}}
 #!/bin/zsh
 
+{{ range .brew.default.taps -}}
+brew trust {{ . | quote }}
+{{ end -}}
+
 NONINTERACTIVE=1 brew bundle --file=/dev/stdin <<EOF
 {{ range .brew.default.taps -}}
 tap {{ . | quote }}

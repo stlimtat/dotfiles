@@ -1,8 +1,6 @@
 brew:
   dev:
     brews:
-      - "aztfexport"
-      - "claude-code-router"
       - "docker"
       - "docker-buildx"
       - "docker-completion"
@@ -26,7 +24,6 @@ brew:
       - "markdownlint-cli2"
       - "mise"
       - "mtr"
-      - "rtk"
       - "shfmt"
       - "svn"
       - "tmux"
@@ -54,5 +51,3 @@ brew:
       - "go-task/tap"
       - "golangci/tap"
       - "goreleaser/tap"
-      - "mongodb/brew"
-      - "thought-machine/please"

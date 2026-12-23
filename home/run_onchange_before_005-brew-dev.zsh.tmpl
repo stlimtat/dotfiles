@@ -1,6 +1,10 @@
 {{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.username "st_lim") -}}
 #!/bin/zsh
 
+{{ range .brew.dev.taps -}}
+brew trust {{ . | quote }}
+{{ end -}}
+
 NONINTERACTIVE=1 brew bundle --file=/dev/stdin <<EOF
 {{ range .brew.dev.taps -}}
 tap {{ . | quote }}
