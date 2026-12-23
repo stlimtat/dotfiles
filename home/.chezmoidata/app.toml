@@ -7,7 +7,7 @@
     UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
     
   [settings]
-    python.uv_venv_auto = "source"
+    python.uv_venv_auto = "create|source"
     
   [settings.npm]
     package_manager = "bun"

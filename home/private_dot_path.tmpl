@@ -1,7 +1,6 @@
 {{- if eq .chezmoi.os "darwin" }}
 #!/usr/bin/env zsh
-
-{{- if ne .chezmoi.arch "arm64" }}
+{{ if ne .chezmoi.arch "arm64" -}}
 # Set PATH, MANPATH, etc., for Homebrew.
 eval "$(/usr/local/bin/malt shellenv)"
 export BREW_PREFIX=/opt/local
