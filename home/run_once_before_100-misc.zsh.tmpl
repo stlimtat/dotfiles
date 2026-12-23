@@ -1,19 +1,32 @@
-{{- if eq .chezmoi.os "darwin" -}}
-#!/usr/bin/env zsh
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
+##################################################
 # sudo touchid
 # https://apple.stackexchange.com/questions/259093/can-touch-id-on-mac-authenticate-sudo-in-terminal
+##################################################
 sed "s/^#auth/auth/" /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+##################################################
 # Adding keka
 # https://github.com/aonez/Keka/wiki/Finder-Extension-on-macOS-15-Sequoia
-pluginkit -m CFBundleIdentifier=com.aone.keka.KekaFinderIntegration -vv | grep UUID | awk '{ print $3 }' | pluginkit -e "use" -u -                                                                        ─╯
-#
+##################################################
+pluginkit -m CFBundleIdentifier=com.aone.keka.KekaFinderIntegration -vv |\
+  grep UUID |\
+  awk '{ print $3 }' |\
+  pluginkit -e "use" -u -                                                                        ─╯
+##################################################
 # matplotlib
-mkdir ~/.matplotlib
-cat > ~/.matplotlib/matplotlibrc <<EOF
+##################################################
+if [[ ! -d ${HOME}/.matplotlib ]]; then
+  mkdir ~/.matplotlib
+  cat > ~/.matplotlib/matplotlibrc <<EOF
 backend: TkAgg
 EOF
-#
+
+fi
+{{ if (and (eq .chezmoi.os "darwin") (ne .chezmoi.arch "arm64")) -}}
+##################################################
 # hdf5 for arm processors
+##################################################
 if [[ "$(uname -m)" != "x86_64" ]]; then
   cat > /opt/homebrew/lib/pkgconfig/hdf5.pc <<EOF
 prefix=/opt/homebrew/opt/hdf5
@@ -26,5 +39,5 @@ Version: 1.12.1
 Libs: -L${libdir}
 Cflags: -I${includedir}
 EOF
-fi
+{{ end -}}
 {{ end -}}

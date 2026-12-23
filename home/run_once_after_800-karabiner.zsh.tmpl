@@ -1,6 +1,7 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/zsh
 
+
 curl -s https://api.github.com/repos/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest \
   | jq -r '.assets[] | select(.name | test("\\.pkg$")) | .browser_download_url' \
   | xargs curl -LJO
