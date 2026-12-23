@@ -1,0 +1,6 @@
+{{ if and (eq .chezmoi.os "Darwin") (eq .chezmoi.arch "arm64" }}
+#!/usr/bin/env zsh
+mise ln python@brew "$(brew --prefix python)"
+mise use python@brew
+{{ end }}
+
