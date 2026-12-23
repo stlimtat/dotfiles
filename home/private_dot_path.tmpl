@@ -1,5 +1,5 @@
 
-{{- if and (eq .chezmoi.os "Darwin") (eq .chezmoi.arch "amd64") }}
+{{- if and (eq .chezmoi.os "Darwin") (ne .chezmoi.arch "arm64") }}
 #!/usr/bin/env zsh
 # Set PATH, MANPATH, etc., for Homebrew.
 eval "$(/usr/local/bin/malt shellenv)"
