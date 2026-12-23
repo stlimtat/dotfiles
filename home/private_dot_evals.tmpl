@@ -1,15 +1,70 @@
 #!/usr/bin/env zsh
+# ===================================================================
+# Prompt Configuration - Starship
+# ===================================================================
+start_time=$(gdate +%s%3N)
+# Load Starship prompt with completions
+# This downloads Starship as a binary and sets up shell integration
+zinit ice as"command" from"gh-r" \
+  atclone"./starship init zsh > init.zsh; ./starship completions zsh > _starship" \
+  atpull"%atclone" src"init.zsh"
+zinit light starship/starship
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load starship...${time_taken}ms...Done"
+
+# ===================================================================
+# Essential Zsh Plugins
+# ===================================================================
+# Load core plugins with lazy loading for better startup performance
+# "wait lucid" means plugins load after prompt is ready (non-blocking)
+start_time=$(gdate +%s%3N)
+zinit wait lucid for \
+  atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay" \
+    zdharma-continuum/fast-syntax-highlighting \
+  blockf \
+    zsh-users/zsh-completions \
+  atload"!_zsh_autosuggest_start" \
+    zsh-users/zsh-autosuggestions
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load zsh plugins...${time_taken}ms...Done"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+# ===================================================================
+# batman Shell Options
+# ===================================================================
 # batman
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-eval "$(batman --export-env)"
-eval "$(batpipe)"
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+start_time=$(gdate +%s%3N)
+# sharkdp/fd
+zinit ice as"command" from"gh-r" mv"fd* -> fd" pick"fd/fd"
+zinit light sharkdp/fd
+
+# sharkdp/bat
+zinit ice as"command" from"gh-r" mv"bat* -> bat" pick"bat/bat"
+zinit light sharkdp/bat
+
+# Configure before loading
+zstyle ':omz:plugins:eza' 'dirs-first' yes
+zstyle ':omz:plugins:eza' 'git-status' yes
+zstyle ':omz:plugins:eza' 'header' yes
+zstyle ':omz:plugins:eza' 'icons' yes
+# Load it
+zinit snippet OMZP::eza
+
+zinit ice from"gh-r" as"program" mv"docker* -> docker-compose"
+zinit light docker/compose
+
 time_taken=$((end_time - start_time))
 echo "Load batman...${time_taken}ms...Done"
 
-# fzf
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-zvm_after_init_commands+=("$(fzf --zsh)")
+# ===================================================================
+# fzf Shell Options
+# ===================================================================
+# Configure fzf history preview
+start_time=$(gdate +%s%3N)
+# zvm_after_init_commands+=("$(fzf --zsh)")
 # Print tree structure in the preview window
 export FZF_ALT_C_OPTS="
   --walker-skip .git,node_modules,target
@@ -27,9 +82,56 @@ export FZF_CTRL_T_OPTS="
   --walker-skip .git,node_modules,target
   --preview 'bat -n --color=always {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+# https://junegunn.github.io/fzf/color-themes/?s=q1YqUbJSci8qLUvKr1BwSSzKVtJRKklKV7JSUjZMBUGlWgA
+# gruvbox dark
+export FZF_DEFAULT_OPTS=$'--color=fg:#ebdbb2,bg:#282828,hl:#fabd2f,fg+:#ebdbb2,bg+:#3c3836
+  --color=hl+:#fabd2f,info:#83a598,prompt:#bdae93,pointer:#83a598
+  --color=marker:#a8c4b9,spinner:#fabd2f,header:#a89984,border:#504945
+  --color=gutter:#3c3836'
+zinit wait"1" lucid from"gh-r" as"null" for \
+     sbin"fzf"          junegunn/fzf
+end_time=$(gdate +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load fzf...${time_taken}ms...Done"
+
+# ===================================================================
+# Shell History Configuration
+# ===================================================================
+# Enhanced history settings for better command recall and sharing
+start_time=$(gdate +%s%3N)
+HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/history"
+HISTSIZE=50000    # Number of commands in memory
+SAVEHIST=50000    # Number of commands saved to file
+
+# Create history directory if it doesn't exist
+mkdir -p "$(dirname "$HISTFILE")"
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load shell history config...${time_taken}ms...Done"
+
+# ===================================================================
+# Zsh Options
+# ===================================================================
+# Configure shell behavior for better usability and history management
+start_time=$(gdate +%s%3N)
+# History options
+setopt HIST_EXPIRE_DUPS_FIRST  # Delete duplicates first when trimming history
+setopt HIST_IGNORE_DUPS        # Don't record duplicates of previous command
+setopt HIST_IGNORE_ALL_DUPS    # Remove older duplicate when adding command
+setopt HIST_IGNORE_SPACE       # Don't record commands starting with space
+setopt HIST_FIND_NO_DUPS       # Don't display duplicates when searching
+setopt HIST_SAVE_NO_DUPS       # Don't save duplicates to history file
+setopt HIST_BEEP               # Beep when accessing non-existent history
+setopt SHARE_HISTORY           # Share history between all sessions
+setopt APPEND_HISTORY          # Append to history file
+setopt INC_APPEND_HISTORY      # Write to history file immediately
+# General options
+setopt AUTO_CD                 # Change directory without typing 'cd'
+setopt GLOB_DOTS               # Include hidden files in glob patterns
+setopt EXTENDED_GLOB           # Enable extended globbing patterns
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load shell options...${time_taken}ms...Done"
 
 # 1password
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
@@ -37,39 +139,3 @@ source ${HOME}/.config/op/plugins.sh
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load 1password...${time_taken}ms...Done"
-
-# zsh-autopair
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-source $(brew --prefix)/share/zsh-autopair/autopair.zsh
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh-autopair...${time_taken}ms...Done"
-
-# zsh-autosuggestions
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh-autosuggestions...${time_taken}ms...Done"
-
-# zsh-fast-syntax-highlighting
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-source $(brew --prefix)/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh-fast-syntax-highlighting...${time_taken}ms...Done"
-
-# zsh-system-clipboard
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-source $(brew --prefix)/share/zsh-system-clipboard/zsh-system-clipboard.zsh
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh-system-clipboard...${time_taken}ms...Done"
-
-# zsh-vi-mode
-start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-source $(brew --prefix)/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
-end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh-vi-mode...${time_taken}ms...Done"
-

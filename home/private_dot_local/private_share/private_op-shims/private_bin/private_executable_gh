@@ -1,0 +1,16 @@
+#!/bin/sh
+# gh via 1Password, for every caller — scripts, non-interactive shells, apps —
+# not only interactive shells that load the alias in ~/.config/op/plugins.sh.
+# Without it, plain `gh` falls back to its stored login, which is stale.
+#
+# op resolves "gh" on PATH, so this shim drops its own dir first or it would
+# call itself. When GH_TOKEN is already set (the interactive alias, or a nested
+# call), skip op and run the real gh directly.
+self_dir=$(cd "$(dirname "$0")" && pwd -P)
+PATH=$(printf '%s\n' "$PATH" | tr ':' '\n' | while IFS= read -r d; do
+  [ -n "$d" ] && [ "$(cd "$d" 2>/dev/null && pwd -P)" != "$self_dir" ] && printf '%s:' "$d"
+done)
+PATH=${PATH%:}
+export PATH
+[ -n "$GH_TOKEN" ] && exec gh "$@"
+exec op plugin run -- gh "$@"

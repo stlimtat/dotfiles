@@ -1,0 +1,35 @@
+
+#!/usr/bin/zsh
+{{- if eq .chezmoi.os "Darwin" }}
+# Set PATH, MANPATH, etc., for Homebrew.
+eval "$(/usr/local/bin/brew shellenv)"
+# export PATH="${HOME}/bin:$PATH"
+eval "$(/usr/local/bin/malt shellenv)"
+export HOMEBREW_PREFIX=/opt/local
+export MALT_PREFIX=/opt/malt
+export MACPORT_PREFIX=/opt/local
+{{ end -}}
+
+
+case ":$PATH:" in
+  *":/opt/malt/bin:"*) ;;
+  *) export PATH="/opt/malt/bin:/opt/malt/sbin:$PATH" ;;
+esac
+PATH=${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin:$PATH
+PATH=${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin:$PATH
+export PATH=${HOME}/bin:$PATH
+
+# Read by every zsh, interactive or not. Non-interactive shells (Claude Code's
+# terminal, scripts, `uv run`) never read .zshrc, so tools installed under Malt
+# were invisible to them. Guarded so .zshrc's own prepend doesn't duplicate it.
+case ":$PATH:" in
+  *":/opt/malt/bin:"*) ;;
+  *) export PATH="/opt/malt/bin:/opt/malt/sbin:$PATH" ;;
+esac
+
+# gh through 1Password everywhere: a shim ahead of the real gh (see the shim).
+case ":$PATH:" in
+  *":$HOME/.local/share/op-shims/bin:"*) ;;
+  *) export PATH="$HOME/.local/share/op-shims/bin:$PATH" ;;
+esac
+
