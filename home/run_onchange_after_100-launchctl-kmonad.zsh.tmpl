@@ -2,9 +2,9 @@
 #!/usr/bin/env zsh
 
 [ ! -f /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist ] && \
-  sudo cp ../org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+  sudo cp ../etc/build/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
 [ ! -f /Library/LaunchDaemons/local.kmonad.plist ] && \
-  sudo cp ../local.kmonad.plist /Library/LaunchDaemons/local.kmonad.plist
+  sudo cp ../etc/build/local.kmonad.plist /Library/LaunchDaemons/local.kmonad.plist
 
 sudo launchctl enable system/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon
 sudo launchctl enable system/local.kmonad
