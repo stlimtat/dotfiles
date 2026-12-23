@@ -7,7 +7,11 @@ tabs -2
 # ===================================================================
 # For paths
 # ===================================================================
-source ~/.path
+start_time=$(gdate +%s%3N)
+source "${HOME}/.path"
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load path...${time_taken}ms...Done"
 
 # ===================================================================
 # Zinit Plugin Manager Setup
