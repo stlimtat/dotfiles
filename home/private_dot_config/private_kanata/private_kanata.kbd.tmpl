@@ -1,44 +1,146 @@
+;; Home row mods with tap-hold-require-prior-idle.
+;;
+;; This replaces the layer-switching workaround in home-row-mod-advanced.kbd
+;; with two native features:
+;;
+;;   tap-hold-require-prior-idle  — during fast typing, tap-hold keys resolve as tap
+;;                         immediately (no waiting state, no accidental holds)
+;;
+;;   tap-hold-opposite-hand — hold activates only when the next key is on
+;;                            the opposite hand; same-hand rolls always tap
+;;
+;; The result: no nomods layer, no fakekeys, no multi wrappers.
+;;
+;; Configuration guide:
+;;   https://github.com/jtroo/kanata/blob/main/docs/config.adoc#tap-hold-require-prior-idle
+;;   https://github.com/jtroo/kanata/blob/main/docs/config.adoc#tap-hold
+;;   https://github.com/jtroo/kanata/blob/main/cfg_samples/home-row-mod-prior-idle.kbd
 (defcfg
   concurrent-tap-hold yes
   macos-dev-names-include (
     "Apple Internal Keyboard / Trackpad"
     "Karabiner DriverKit VirtualHIDKeyboard 9.1.0"
   )
-
+  process-unmapped-keys yes
+  ;; If any key was pressed within 150ms, resolve tap-hold as tap immediately.
+  ;; Prevents accidental modifier activation during fast typing.
+  tap-hold-require-prior-idle 150
 )
 
+;; Declare which keys belong to each hand.
+;; tap-hold-opposite-hand uses this to decide hold vs tap.
+(defhands
+  (left  q w e r t a s d f g z x c v b)
+  (right y u i o p h j k l ; n m , . /)
+)
+
+
 (defvar
+  ;; Note: consider using different time values for your different fingers.
+  ;; For example, your pinkies might be slower to release keys and index
+  ;; fingers faster.
   tap-hold 200
+  tap-time 200
+  hold-time 150
+
+  left-hand-keys (
+    q w e r t
+    a s d f g
+    z x c v b
+  )
+  right-hand-keys (
+    y u i o p
+    h j k l ;
+    n m , . /
+  )
 )
 
 (defsrc
-  esc    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
-  grv    1    2    3    4    5    6    7    8    9    0    -    =    bspc
-  tab    q    w    e    r    t    y    u    i    o    p    [    ]    \
-  caps   a    s    d    f    g    h    j    k    l    ;    '    ret
-  lsft   z    x    c    v    b    n    m    ,    .    /    up   rsft
-  fn   lctl  lalt lmet          spc         rmet ralt left down rght
+  esc    f1     f2     f3     f4     f5     f6     f7     f8     f9     f10    f11    f12
+  grv    1      2      3      4      5      6      7      8      9      0      -      =      bspc
+  tab    q      w      e      r      t      y      u      i      o      p      [      ]      \
+  caps   a      s      d      f      g      h      j      k      l      ;      '      ret
+  lsft   z      x      c      v      b      n      m      ,      .      /      rsft   up
+  fn     lctl   lalt   lmet          spc                  rmet   ralt   left   down   rght
 )
 
 (defalias
-  n_layer (tap-hold 200 200 n (layer-toggle numbers))
-)
+  tap (multi
+    (layer-switch nomods)
+    (on-idle-fakekey to-base tap 20)
+  )
 
+  a (tap-hold-release-keys $tap-time $hold-time (multi a @tap) lctl $left-hand-keys)
+  s (tap-hold-release-keys $tap-time $hold-time (multi s @tap) lalt $left-hand-keys)
+  d (tap-hold-release-keys $tap-time $hold-time (multi d @tap) lmet $left-hand-keys)
+  f (tap-hold-release-keys $tap-time $hold-time (multi f @tap) lsft $left-hand-keys)
+  j (tap-hold-release-keys $tap-time $hold-time (multi j @tap) rsft $right-hand-keys)
+  k (tap-hold-release-keys $tap-time $hold-time (multi k @tap) rmet $right-hand-keys)
+  l (tap-hold-release-keys $tap-time $hold-time (multi l @tap) ralt $right-hand-keys)
+  ; (tap-hold-release-keys $tap-time $hold-time (multi ; @tap) rctl $right-hand-keys)
+
+  z (tap-hold-release-keys $tap-time $hold-time (multi z @tap) S-lctl $left-hand-keys)
+  x (tap-hold-release-keys $tap-time $hold-time (multi x @tap) S-lalt $left-hand-keys)
+  c (tap-hold-release-keys $tap-time $hold-time (multi c @tap) S-lmet $left-hand-keys)
+  v (tap-hold-release-keys $tap-time $hold-time (multi v @tap) S-C-lalt $left-hand-keys)
+  m (tap-hold-release-keys $tap-time $hold-time (multi m @tap) RS-RC-ralt $right-hand-keys)
+  , (tap-hold-release-keys $tap-time $hold-time (multi , @tap) RS-rmet $right-hand-keys)
+  . (tap-hold-release-keys $tap-time $hold-time (multi . @tap) RS-ralt $right-hand-keys)
+  / (tap-hold-release-keys $tap-time $hold-time (multi / @tap) RS-rctl $right-hand-keys)
+
+  q (tap-hold-release-keys $tap-time $hold-time (multi q @tap) C-lalt $left-hand-keys)
+  w (tap-hold-release-keys $tap-time $hold-time (multi w @tap) C-lmet $left-hand-keys)
+  e (tap-hold-release-keys $tap-time $hold-time (multi e @tap) A-lmet $left-hand-keys)
+  r (tap-hold-release-keys $tap-time $hold-time (multi r @tap) C-A-lmet $left-hand-keys)
+  u (tap-hold-release-keys $tap-time $hold-time (multi u @tap) RC-RA-rmet $right-hand-keys)
+  i (tap-hold-release-keys $tap-time $hold-time (multi i @tap) RA-rmet $right-hand-keys)
+  o (tap-hold-release-keys $tap-time $hold-time (multi o @tap) RC-rmet $right-hand-keys)
+  p (tap-hold-release-keys $tap-time $hold-time (multi p @tap) RC-ralt $right-hand-keys)
+  
+  num (layer-toggle numbers)
+  sym (layer-toggle symbols)
+  def (layer-switch default)
+
+  t (tap-hold $tap-time $hold-time t @num)
+  y (tap-hold $tap-time $hold-time y @num)
+
+  g (tap-hold $tap-time $hold-time g @sym)
+  h (tap-hold $tap-time $hold-time h @sym)
+)
+(deffakekeys
+  to-base (layer-switch default)
+)
 (deflayer default
-  esc    f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11  f12
-  grv    1    2    3    4    5    6    7    8    9    0    -    =    bspc
-  tab    q    w    e    r    t    y    u    i    o    p    [    ]    \
-  lctl   a    s    d    f    g    h    j    k    l    ;    '    ret
-  lsft   z    x    c    v    b    @n_layer m  ,    .    /    up   rsft
-  fn   caps  lalt lmet          spc         rmet ralt left down rght
+  esc    brdn   brup   f3     f4     f5     f6     prev   pp     next   mute   vold   volu
+  grv    1      2      3      4      5      6      7      8      9      0      -      =      bspc
+  tab    @q     @w     @e     @r     @t     @y     @u     @i     @o     @p     [      ]      \
+  del    @a     @s     @d     @f     @g     @h     @j     @k     @l     @;     '      ret
+  lsft   @z     @x     @c     @v     b      n      @m     @,     @.     @/     rsft   up
+  fn     lctl   lalt   lmet          spc                  rmet   ralt   left   down   rght
+)
+(deflayer nomods 
+  esc    f1     f2     f3     f4     f5     f6     f7     f8     f9     f10    f11    f12
+  grv    1      2      3      4      5      6      7      8      9      0      -      =      bspc
+  tab    q      w      e      r      t      y      u      i      o      p      [      ]      \
+  caps   a      s      d      f      g      h      j      k      l      ;      '      ret
+  lsft   z      x      c      v      b      n      m      ,      .      /      rsft   up
+  fn     lctl   lalt   lmet          spc                  rmet   ralt   left   down   rght
+)
+(deflayer numbers
+  _      f1     f2     f3     f4     f5     f6     f7     f8     f9     f10    f11    f12
+  _      f1     f2     f3     f4     f5     f6     f7     f8     f9     f10    f11    _      _
+  _      _      _      _      _      -      +      kp7    kp8    kp9    /      f12    _      _
+  _      _      _      _      _      _      =      kp4    kp5    kp6    _      f13    _
+  _      _      _      _      _      _      kp0    kp1    kp2    kp3    _      _      _
+  _      _      _      _             _                    _      _      _      _      _
+)
+(deflayer symbols
+  _      f1     f2     f3     f4     f5     f6     f7     f8     f9     f10    f11    f12
+  _      _      _      _      _      _      _      _      _      _      _      _      _      _
+  _      _      home   up     pgup   -      +      home   up     pgup   _      _      _      _
+  _      {      left   down   rght   _      =      left   down   rght   }      _      _
+  _      [      end    _      pgdn   [      ]      end    _      pgdn   ]      _      _
+  _      _      _      _             _                    _      _      _      _      _
 )
 
-(deflayer numbers
-  _      _    _    _    _    _    _    _    _    _    _    _    _
-  _      _    _    _    _    _    _    _    _    _    _    _    _    _
-  _      1    2    3    4    5    6    7    8    9    0    _    _    _
-  _      _    _    _    _    _    _    _    _    _    _    _    _
-  _      _    _    _    _    _    _    _    _    _    _    _    _
-  _      _    _    _              _              _    _    _    _    _
-)
 

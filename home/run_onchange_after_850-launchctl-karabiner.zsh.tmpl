@@ -23,20 +23,20 @@ if [[ "${CSR_STATUS}" == "disabled." ]]; then
   /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
 fi
 
-echo "Copying from {{ .chezmoi.workingTree }} /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist"
-echo "####################################################################################################"
-[[ ! -f /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist ]] && \
-  sudo cp {{ .chezmoi.workingTree }}/etc/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist \
-    /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
 
-if [[ "${CSR_STATUS}" == "disabled." ]]; then
-  echo "launchctl enable/bootout/bootstrap Karabiner
+for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
+  echo "Copying from ${myfile}"
   echo "####################################################################################################"
-  sudo launchctl enable system/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon
-  
-  sudo launchctl bootout system /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+  [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]] && \
+    sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
+      /Library/LaunchDaemons/${myfile}.plist && \
+    sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
+  echo "launchctl enable/bootout/bootstrap ${myfile}"
+  echo "####################################################################################################"
+  sudo launchctl enable system/${myfile}
+  sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist
   sleep 5
-  sudo launchctl bootstrap system /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
-  cat /tmp/kmonad.stderr
-fi
+  sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist
+  bat /tmp/${myfile}.err
+done
 {{ end -}}
