@@ -1,0 +1,42 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
+
+echo "####################################################################################################"
+echo "Run the following:"
+echo "/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate"
+echo
+echo "Go to 'System Settings > General > Login Items & Extensions > Endpoint Security Extensions' to"
+echo "modify these system extension"
+echo
+echo "Note: If activation failed (e.g. because a newer version is already installed),"
+echo "replace activate in the above command with forceActivate and try again."
+echo "If it still doesn't work you need to temporarly disable System Integrity Protection"
+echo "for installation."
+echo
+echo "https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection"
+echo "####################################################################################################"
+
+CSR_STATUS=$(csrutil status | cut -w -f5)
+echo "Current System Integrity Protection Configuration: ${CSR_STATUS}"
+echo "###################################################################################################"
+if [[ "${CSR_STATUS}" == "disabled." ]]; then
+  /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
+fi
+
+echo "Copying from {{ .chezmoi.workingTree }} /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist"
+echo "####################################################################################################"
+[[ ! -f /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist ]] && \
+  sudo cp {{ .chezmoi.workingTree }}/etc/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist \
+    /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+
+if [[ "${CSR_STATUS}" == "disabled." ]]; then
+  echo "launchctl enable/bootout/bootstrap Karabiner
+  echo "####################################################################################################"
+  sudo launchctl enable system/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon
+  
+  sudo launchctl bootout system /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+  sleep 5
+  sudo launchctl bootstrap system /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
+  cat /tmp/kmonad.stderr
+fi
+{{ end -}}

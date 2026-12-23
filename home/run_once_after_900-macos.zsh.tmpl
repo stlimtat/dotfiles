@@ -1,5 +1,5 @@
-{{- if eq .chezmoi.os "darwin" -}}
-#!/usr/bin/env zsh
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
 # ~/.macos — https://mths.be/macos
 # https://macos-defaults.com/
 
@@ -37,7 +37,7 @@ osascript -e "set volume with output muted"
 defaults write com.apple.desktopservices "DSDontWriteNetworkStores" -bool "true"
  
 # Set the timezone; see `sudo systemsetup -listtimezones` for other values
-sudo systemsetup -settimezone "Asia/Singapore" >/dev/null
+sudo systemsetup -settimezone "Asia/Singapore" 2>/dev/null
 
 ###############################################################################
 # Screen                                                                      #

@@ -16,7 +16,7 @@ alias ls="command eza --classify --color --color-scale --git --group-directories
 
 # Always enable colored `grep` output
 # Note: `GREP_OPTIONS="--color=auto"` is deprecated, hence the alias usage.
-alias grep='ggrep --color=auto'
+alias grep='grep --color=auto'
 alias fgrep='rg --color'
 alias egrep='egrep --color=auto'
 
