@@ -1,7 +1,13 @@
+{{- if eq .chezmoi.os "darwin" }}
 # Map caps lock to delete-backspace
 # https://apple.stackexchange.com/questions/7231/how-can-i-rebind-caps-lock-to-delete-backspace
 hidutil property --set '{"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x70000002A}]}' >/dev/null 2>&1
 tabs -2
+
+# ===================================================================
+# For paths
+# ===================================================================
+source ~/.path
 
 # ===================================================================
 # Zinit Plugin Manager Setup
@@ -21,7 +27,7 @@ echo "Load zinit...${time_taken}ms...Done"
 # ===================================================================
 # dotfiles
 # ===================================================================
-for file in ${HOME}/.{aliases,devenv,exports,extra,evals,functions,path,tokens}; do
+for file in ${HOME}/.{aliases,devenv,exports,extra,evals,functions,tokens}; do
   # files
   start_time=$(gdate +%s%3N)
   [[ -r "$file" ]] && [[ -f "$file" ]] && source "$file"

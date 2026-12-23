@@ -1,23 +1,46 @@
-{{ if and (eq .chezmoi.os "Darwin") (eq .chezmoi.arch "arm64") -}}
+{{ if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
 #!/usr/bin/env zsh
-
+##################################################
 # Check if python already configured
+##################################################
 [[ -n "$(mise list | grep brew)" ]] && echo "Mise brew configured already" && exit 0
 
+##################################################
 # Set up macos python and homebrew python
-MAC_PYTHON_VERSION=$(/usr/bin/python3 --version | cut -w -f2)
-BREW_PYTHON_HOME=$(brew --prefix python)
-BREW_PYTHON_VER_STR=$(${BREW_PYTHON_HOME}/bin/python3 -V | cut -w -f2 2>&1) # e.g., "Python 3.13.1"
-BREW_PYTHON_VERSION=${BREW_PYTHON_VER_STR%.*}                                           # "3.13"
+##################################################
+if [[ -z "$(mise list | grep python | grep brew)" ]]; then
+  echo "Installing mise python"
+  MAC_PYTHON_VERSION=$(/usr/bin/python3 --version | cut -w -f2)
+  BREW_PYTHON_HOME=$(brew --prefix python)
+  BREW_PYTHON_VER_STR=$(${BREW_PYTHON_HOME}/bin/python3 -V | cut -w -f2 2>&1) # e.g., "Python 3.13.1"
+  BREW_PYTHON_VERSION=${BREW_PYTHON_VER_STR%.*}                               # "3.13"
+  
+  mise ln python@macos /usr/bin
+  mise ln python@${BREW_PYTHON_VERSION}-brew ${BREW_PYTHON_HOME}
+  mise use -g python@${BREW_PYTHON_VERSION}-brew
+fi
 
-mise ln python@macos /usr/bin
-mise ln python@${BREW_PYTHON_VERSION}-brew $(BREW_PYTHON_HOME}
-mise use -g python@${BREW_PYTHON_VERSION}-brew
-
+##################################################
 # Set up uv
-BREW_UV_VER_STR=$(uv --version | cut -w -f2)
-BREW_UV_VERSION=$(BREW_UV_VER_STR%.*}
-mise ln uv@${BREW_UV_VERSION}-brew $(brew --prefix uv)
-mise use -g uv@${BREW_UV_VERSION}-brew
+##################################################
+if [[ -z "$(mise list | grep uv | grep brew)" ]]; then
+  echo "Installing mise uv"
+  BREW_UV_VER_STR=$(uv --version | cut -w -f2)
+  BREW_UV_VERSION=${BREW_UV_VER_STR%.*}
+  mise ln uv@${BREW_UV_VERSION}-brew $(brew --prefix uv)
+  mise use -g uv@${BREW_UV_VERSION}-brew
+fi
+
+##################################################
+# Set up bun
+##################################################
+echo "Installing mise bun"
+mise use -g bun@latest
+
+##################################################
+# Set up go
+##################################################
+echo "Installing mise go"
+mise use -g go@latest
 {{ end -}}
 

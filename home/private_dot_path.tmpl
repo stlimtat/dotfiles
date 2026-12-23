@@ -1,7 +1,15 @@
 {{- if eq .chezmoi.os "darwin" }}
 #!/usr/bin/env zsh
-{{ if ne .chezmoi.arch "arm64" -}}
+{{ if eq .chezmoi.arch "arm64" -}}
+##################################################
 # Set PATH, MANPATH, etc., for Homebrew.
+##################################################
+eval "$(/opt/homebrew/bin/brew shellenv)"
+{{ end -}}
+{{ if ne .chezmoi.arch "arm64" -}}
+##################################################
+# Set PATH, MANPATH, etc., for Malt and MacPort
+##################################################
 eval "$(/usr/local/bin/malt shellenv)"
 export BREW_PREFIX=/opt/local
 export MACPORT_PREFIX=/opt/local
