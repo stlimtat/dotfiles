@@ -1,12 +1,12 @@
-{{- if eq .chezmoi.os "Darwin" }}
+{{- if eq .chezmoi.os "darwin" }}
 #!/usr/bin/env zsh
-mkdir -p ${HOME}/go/src/github.com/kmonad
+mkdir -p ${HOME}/src/github.com/kmonad
 
-[[ ! -d ${HOME}/go/src/github.com/kmonad ]] && exit 1
+[[ ! -d ${HOME}/src/github.com/kmonad ]] && exit 1
 
-pushd ${HOME}/go/src/github.com/kmonad
+pushd ${HOME}/src/github.com/kmonad
   git clone --recursive https://github.com/kmonad/kmonad.git
-  pushd ${HOME}/go/src/github.com/kmonad/kmonad
+  pushd ${HOME}/src/github.com/kmonad/kmonad
     open c_src/mac/Karabiner-DriverKit-VirtualHIDDevice/dist/Karabiner-DriverKit-VirtualHIDDevice-5.0.0.pkg
     brew install haskell-stack
     stack install --flag kmonad:dext

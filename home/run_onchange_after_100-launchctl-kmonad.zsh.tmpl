@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.os "Darwin" }}
+{{- if eq .chezmoi.os "darwin" }}
 #!/usr/bin/env zsh
 
 [ ! -f /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist ] && \
@@ -14,4 +14,4 @@ sudo launchctl bootout system /Library/LaunchDaemons/org.pqrs.service.daemon.Kar
 sleep 5
 sudo launchctl bootstrap system /Library/LaunchDaemons/org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon.plist
 sudo launchctl bootstrap system /Library/LaunchDaemons/local.kmonad.plist
-{{- end }}
+{{ end -}}
