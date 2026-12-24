@@ -4,13 +4,7 @@
 # mise 
 ##################################################
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-zinit from"gh-r" bpick"*(linux|macos)-(x64|arm64).tar.xz" \
-  mv"mise/* -> ." \
-  atclone'rmdir mise; export PATH="$PWD/bin:$PATH"; mise completion zsh > _mise' \
-  atpull"%atclone" \
-  atload'eval "$(mise activate zsh)"' \
-  sbin"bin/mise" pick"/dev/null" \
-for jdx/mise
+zinit light mikkelkaysen/zsh-mise
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load mise...${time_taken}ms...Done"
