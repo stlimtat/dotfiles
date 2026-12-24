@@ -1,0 +1,39 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $original := .chezmoi.stdin | default "{}" | fromJson -}}
+{{- $modified := deepCopy $original -}}
+{{- $existing := (list) -}}
+{{- if hasKey $modified "extras" -}}
+{{-   $existing = $modified.extras -}}
+{{- end -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.ai.claudecode" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.ai.copilot" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.coding.luasnip" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.coding.mini-comment" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.coding.mini-surround" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.coding.nvim-cmp" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.coding.yanky" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.dap.core" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.editor.mini-diff" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.editor.mini-files" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.editor.mini-move" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.editor.outline" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.git" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.go" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.json" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.markdown" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.python" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.toml" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lang.yaml" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.lsp.none-ls" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.ui.indent-blankline" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.ui.mini-indentscope" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.ui.treesitter-context" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.util.chezmoi" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.util.gh" -}}
+{{- $combined := append $existing "lazyvim.plugins.extras.vscode" -}}
+{{- $_ := set $modified "extras" $combined -}}
+{{- if not (deepEqual $original $modified) -}}
+  {{- $modified | toPrettyJson -}}
+{{- else -}}
+  {{- .chezmoi.stdin -}}
+{{- end -}} 

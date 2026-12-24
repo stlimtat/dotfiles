@@ -1,0 +1,9 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
+# Exit if there is already an nvim
+[[ -d ${HOME}/.cache/nvim ]] && exit 0
+
+git clone https://github.com/LazyVim/starter ${HOME}/.config/nvim
+gfind ${HOME}/.config/nvim -type d -exec chmod 700 {} \;
+gfind ${HOME}/.config/nvim -type f -exec chmod 600 {} \;
+{{ end -}}
