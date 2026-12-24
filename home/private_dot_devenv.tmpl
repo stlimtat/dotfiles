@@ -10,6 +10,20 @@ time_taken=$((end_time - start_time))
 echo "Load forgit...${time_taken}ms...Done"
 
 ##################################################
+# git-fuzzy
+##################################################
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+zinit ice as"program" pick"bin/git-fuzzy"
+zinit light bigH/git-fuzzy
+export GF_PREFERRED_PAGER="delta --theme=gruvbox --highlight-removed -w __WIDTH__"
+# set them for `git fuzzy` only
+export GF_BAT_STYLE=changes
+export GF_BAT_THEME=gruvbox
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load git-fuzzy...${time_taken}ms...Done"
+
+##################################################
 # mise 
 ##################################################
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
