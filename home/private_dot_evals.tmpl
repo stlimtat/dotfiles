@@ -33,31 +33,55 @@ echo "Load zsh plugins...${time_taken}ms...Done"
 # Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
 case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
 # ===================================================================
-# batman Shell Options
+# zinit Gallery Items
 # ===================================================================
-# batman
-start_time=$(gdate +%s%3N)
 # sharkdp/fd
+start_time=$(gdate +%s%3N)
 zinit ice as"command" from"gh-r" mv"fd* -> fd" pick"fd/fd"
 zinit light sharkdp/fd
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load zsh plugins...${time_taken}ms...Done"
 
 # sharkdp/bat
+start_time=$(gdate +%s%3N)
 zinit ice as"command" from"gh-r" mv"bat* -> bat" pick"bat/bat"
 zinit light sharkdp/bat
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load bat...${time_taken}ms...Done"
+
+# zsh-vi-mode
+start_time=$(gdate +%s%3N)
+zinit ice depth=1
+zinit light jeffreytse/zsh-vi-mode
+end_time=$(gdate +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load bat...${time_taken}ms...Done"
 
 # Configure before loading
 zstyle ':omz:plugins:eza' 'dirs-first' yes
 zstyle ':omz:plugins:eza' 'git-status' yes
 zstyle ':omz:plugins:eza' 'header' yes
+zstyle ':omz:plugins:eza' 'hyperlink' yes
 zstyle ':omz:plugins:eza' 'icons' yes
 # Load it
 zinit snippet OMZP::eza
 
+# docker compose
 zinit ice from"gh-r" as"program" mv"docker* -> docker-compose"
 zinit light docker/compose
 
+# Install zoxide binary from GitHub releases
+zinit wait"1" lucid as"command" \
+  from"gh-r" mv"zoxide* -> zoxide" pick"zoxide/zoxide" \
+  ajeetdsouza/zoxide
+
+# Initialize zoxide (at end of .zshrc)
+eval "$(zoxide init zsh)"
+end_time=$(gdate +%s%3N)
 time_taken=$((end_time - start_time))
-echo "Load batman...${time_taken}ms...Done"
+echo "Load zoxide...${time_taken}ms...Done"
 
 # ===================================================================
 # fzf Shell Options
