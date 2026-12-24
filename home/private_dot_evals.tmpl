@@ -81,10 +81,8 @@ echo "Load zinit gallery - docker compose...${time_taken}ms...Done"
 # Install zoxide binary from GitHub releases
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 (( ${+aliases[zi]} )) && unalias zi
-zinit ice as'null' from"gh-r" sbin
-zinit light ajeetdsouza/zoxide
-# Initialize zoxide (at end of .zshrc)
-eval "$(zoxide init zsh)"
+zinit has'zoxide' wait lucid for \
+  z-shell/zsh-zoxide
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load zoxide...${time_taken}ms...Done"
