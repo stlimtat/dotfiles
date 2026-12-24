@@ -1,6 +1,15 @@
 {{ if eq .chezmoi.username "st_lim" -}}
 #!/bin/zsh
 ##################################################
+# forgit
+##################################################
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+zinit light wfxr/forgit
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load forgit...${time_taken}ms...Done"
+
+##################################################
 # mise 
 ##################################################
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
