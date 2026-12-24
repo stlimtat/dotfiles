@@ -9,9 +9,7 @@ end
 config.audible_bell = "Disabled"
 config.automatically_reload_config = true
 config.check_for_updates = false
--- config.color_scheme = 'Gruvbox dark, medium (base16)'
-config.color_scheme = "Gruvbox Material (Gogh)"
-config.color_scheme_dirs = { "$HOME/.config/wezterm/colors" }
+config.color_scheme = "Gruvbox dark, medium (base16)"
 config.default_cwd = src_dir
 -- Enable the scrollbar.
 -- It will occupy the right window padding space.
