@@ -1,4 +1,4 @@
-#!/usr/bin/env bash 
+#!/usr/bin/env bash
 # PreToolUse hook: block dangerous Bash commands before execution
 # The command Claude is about to run is passed via the CLAUDE_TOOL_INPUT_COMMAND env var
 

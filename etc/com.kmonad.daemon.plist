@@ -3,20 +3,20 @@
 <plist version="1.0">
   <dict>
     <key>Label</key>
-    <string>local.kmonad</string>
+    <string>com.kmonad.daemon</string>
     <key>Program</key>
     <string>/Users/st_lim/.local/bin/kmonad</string>
     <key>ProgramArguments</key>
     <array>
       <string>/Users/st_lim/.local/bin/kmonad</string>
-      <string>/Users/st_lim/.kmonad.kbd</string>
+      <string>/Users/st_lim/.config/kmonad/kmonad.kbd</string>
     </array>
     <key>RunAtLoad</key>
     <true />
     <key>StandardOutPath</key>
-    <string>/tmp/kmonad.stdout</string>
+    <string>/tmp/com.kmonad.daemon.out</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/kmonad.stderr</string>
+    <string>/tmp/com.kmonad.daemon.err</string>
   </dict>
 </plist>
 

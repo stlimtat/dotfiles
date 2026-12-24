@@ -1,4 +1,4 @@
-#!/usr/bin/env zsh
+#!/bin/zsh
 # Ripgrep with fzf and bat
 rg_cmd() {
   rg --color=always --line-number --no-heading --smart-case "" \
