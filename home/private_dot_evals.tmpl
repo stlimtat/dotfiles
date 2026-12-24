@@ -2,14 +2,14 @@
 # ===================================================================
 # Prompt Configuration - Starship
 # ===================================================================
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 # Load Starship prompt with completions
 # This downloads Starship as a binary and sets up shell integration
 zinit ice as"command" from"gh-r" \
   atclone"./starship init zsh > init.zsh; ./starship completions zsh > _starship" \
   atpull"%atclone" src"init.zsh"
 zinit light starship/starship
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load starship...${time_taken}ms...Done"
 
@@ -18,7 +18,7 @@ echo "Load starship...${time_taken}ms...Done"
 # ===================================================================
 # Load core plugins with lazy loading for better startup performance
 # "wait lucid" means plugins load after prompt is ready (non-blocking)
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 zinit wait lucid for \
   atinit"ZINIT[COMPINIT_OPTS]=-C; zicompinit; zicdreplay" \
     zdharma-continuum/fast-syntax-highlighting \
@@ -26,7 +26,7 @@ zinit wait lucid for \
     zsh-users/zsh-completions \
   atload"!_zsh_autosuggest_start" \
     zsh-users/zsh-autosuggestions
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load zsh plugins...${time_taken}ms...Done"
 
@@ -35,31 +35,27 @@ case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bi
 # ===================================================================
 # zinit Gallery Items
 # ===================================================================
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 # sharkdp/fd
-start_time=$(gdate +%s%3N)
 zinit ice as"command" from"gh-r" mv"fd* -> fd" pick"fd/fd"
 zinit light sharkdp/fd
-end_time=$(gdate +%s%3N)
-time_taken=$((end_time - start_time))
-echo "Load zsh plugins...${time_taken}ms...Done"
-
 # sharkdp/bat
-start_time=$(gdate +%s%3N)
 zinit ice as"command" from"gh-r" mv"bat* -> bat" pick"bat/bat"
 zinit light sharkdp/bat
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
-echo "Load bat...${time_taken}ms...Done"
+echo "Load zinit gallery - fd/bat...${time_taken}ms...Done"
 
 # zsh-vi-mode
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
-echo "Load bat...${time_taken}ms...Done"
+echo "Load zinit gallery - zsh-vi-mode...${time_taken}ms...Done"
 
 # Configure before loading
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 zstyle ':omz:plugins:eza' 'dirs-first' yes
 zstyle ':omz:plugins:eza' 'git-status' yes
 zstyle ':omz:plugins:eza' 'header' yes
@@ -67,19 +63,30 @@ zstyle ':omz:plugins:eza' 'hyperlink' yes
 zstyle ':omz:plugins:eza' 'icons' yes
 # Load it
 zinit snippet OMZP::eza
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load zinit gallery - eza...${time_taken}ms...Done"
 
 # docker compose
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 zinit ice from"gh-r" as"program" mv"docker* -> docker-compose"
 zinit light docker/compose
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load zinit gallery - docker compose...${time_taken}ms...Done"
 
+# ===================================================================
+# zoxide - cd replacement
+# ===================================================================
 # Install zoxide binary from GitHub releases
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 zinit wait"1" lucid as"command" \
   from"gh-r" mv"zoxide* -> zoxide" pick"zoxide/zoxide" \
   ajeetdsouza/zoxide
 
 # Initialize zoxide (at end of .zshrc)
 eval "$(zoxide init zsh)"
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load zoxide...${time_taken}ms...Done"
 
@@ -87,7 +94,7 @@ echo "Load zoxide...${time_taken}ms...Done"
 # fzf Shell Options
 # ===================================================================
 # Configure fzf history preview
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 # https://junegunn.github.io/fzf/color-themes/?s=q1YqUbJSci8qLUvKr1BwSSzKVtJRKklKV7JSUjZMBUGlWgA
 # gruvbox dark
 export FZF_DEFAULT_OPTS=$'--color=fg:#ebdbb2,bg:#282828,hl:#fabd2f,fg+:#ebdbb2,bg+:#3c3836
@@ -119,14 +126,14 @@ echo "Load fzf...${time_taken}ms...Done"
 # Shell History Configuration
 # ===================================================================
 # Enhanced history settings for better command recall and sharing
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 HISTFILE="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/history"
 HISTSIZE=50000    # Number of commands in memory
 SAVEHIST=50000    # Number of commands saved to file
 
 # Create history directory if it doesn't exist
 mkdir -p "$(dirname "$HISTFILE")"
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load shell history config...${time_taken}ms...Done"
 
@@ -134,7 +141,7 @@ echo "Load shell history config...${time_taken}ms...Done"
 # Zsh Options
 # ===================================================================
 # Configure shell behavior for better usability and history management
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 # History options
 setopt HIST_EXPIRE_DUPS_FIRST  # Delete duplicates first when trimming history
 setopt HIST_IGNORE_DUPS        # Don't record duplicates of previous command
@@ -150,9 +157,9 @@ setopt INC_APPEND_HISTORY      # Write to history file immediately
 setopt AUTO_CD                 # Change directory without typing 'cd'
 setopt GLOB_DOTS               # Include hidden files in glob patterns
 setopt EXTENDED_GLOB           # Enable extended globbing patterns
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
-echo "Load shell options...${time_taken}ms...Done"
+echo "Load zsh history options...${time_taken}ms...Done"
 
 # 1password
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
