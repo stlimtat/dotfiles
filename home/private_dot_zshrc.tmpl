@@ -8,9 +8,9 @@ tabs -2
 # ===================================================================
 # For paths
 # ===================================================================
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 source "${HOME}/.path"
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load path...${time_taken}ms...Done"
 
@@ -19,7 +19,7 @@ echo "Load path...${time_taken}ms...Done"
 # ===================================================================
 # Zinit provides fast, lazy plugin loading for Zsh
 # It downloads and manages plugins automatically
-start_time=$(gdate +%s%3N)
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
 [ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
@@ -27,7 +27,7 @@ ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 # zinit aliases itself to zi, which clashes with zoxide's interactive command.
 export ZINIT_NO_ALIASES=1 
 source "${ZINIT_HOME}/zinit.zsh"
-end_time=$(gdate +%s%3N)
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load zinit...${time_taken}ms...Done"
 
@@ -36,9 +36,9 @@ echo "Load zinit...${time_taken}ms...Done"
 # ===================================================================
 for file in ${HOME}/.{aliases,devenv,exports,extra,evals,functions,tokens}; do
   # files
-  start_time=$(gdate +%s%3N)
+  start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
   [[ -r "$file" ]] && [[ -f "$file" ]] && source "$file"
-  end_time=$(gdate +%s%3N)
+  end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
   time_taken=$((end_time - start_time))
   echo "Load $file...${time_taken}ms...Done"
 done
