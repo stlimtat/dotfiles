@@ -27,18 +27,19 @@ fi
 for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
   echo "Copying from ${myfile}"
   echo "####################################################################################################"
-  [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]] && \
+  if [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]]; then
     sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
-      /Library/LaunchDaemons/${myfile}.plist && \
+      /Library/LaunchDaemons/${myfile}.plist
     sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
+  fi
   echo "launchctl enable/bootout/bootstrap ${myfile}"
   echo "####################################################################################################"
   STATUS=$(launchctl print system /Library/LaunchDaemons/${myfile}.plist | grep state | head -n1 | cut -d= -f2)
   if [[ "${STATUS}" != "running" ]]; then
-    sudo launchctl enable system/${myfile}
-    sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist
+    sudo launchctl enable system/${myfile} > /dev/null 2>&1
+    sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
     sleep 5
-    sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
     bat /tmp/${myfile}.*
   fi
 done
