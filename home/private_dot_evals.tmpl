@@ -80,10 +80,9 @@ echo "Load zinit gallery - docker compose...${time_taken}ms...Done"
 # ===================================================================
 # Install zoxide binary from GitHub releases
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-zinit wait"1" lucid as"command" \
-  from"gh-r" mv"zoxide* -> zoxide" pick"zoxide/zoxide" \
-  ajeetdsouza/zoxide
-
+(( ${+aliases[zi]} )) && unalias zi
+zinit ice as'null' from"gh-r" sbin
+zinit light ajeetdsouza/zoxide
 # Initialize zoxide (at end of .zshrc)
 eval "$(zoxide init zsh)"
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
@@ -95,6 +94,11 @@ echo "Load zoxide...${time_taken}ms...Done"
 # ===================================================================
 # Configure fzf history preview
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+# fzf binary + keybindings via Zinit
+zinit ice wait lucid from"gh-r" as"program" \
+  atload'source <(fzf --zsh); bindkey "^R" fzf-history-widget'
+zinit light junegunn/fzf
+
 # https://junegunn.github.io/fzf/color-themes/?s=q1YqUbJSci8qLUvKr1BwSSzKVtJRKklKV7JSUjZMBUGlWgA
 # gruvbox dark
 export FZF_DEFAULT_OPTS=$'--color=fg:#ebdbb2,bg:#282828,hl:#fabd2f,fg+:#ebdbb2,bg+:#3c3836
@@ -118,7 +122,7 @@ export FZF_CTRL_T_OPTS="
   --walker-skip .git,node_modules,target
   --preview 'bat -n --color=always {}'
   --bind 'ctrl-/:change-preview-window(down|hidden|)'"
-source <(fzf --zsh)
+# source <(fzf --zsh)
 time_taken=$((end_time - start_time))
 echo "Load fzf...${time_taken}ms...Done"
 
