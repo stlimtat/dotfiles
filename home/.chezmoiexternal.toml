@@ -7,3 +7,7 @@ refreshPeriod = "168h"
 type = "file"
 url = "https://raw.githubusercontent.com/eza-community/eza-themes/refs/heads/main/themes/gruvbox-dark.yml"
 refreshPeriod = "168h"
+[".config/nvim"]
+type = "git-repo"
+url = "https://github.com/LazyVim/starter.git"
+refreshPeriod = "168h"

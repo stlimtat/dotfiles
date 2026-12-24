@@ -1,0 +1,59 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
+# Exit if there is already an nvim running
+[[ -d ${HOME}/.cache/nvim ]] && echo ".cache/nvim found" && exit 0
+# Exit if there is no nvim config
+[[ ! -d ${HOME}/.config/nvim ]] && echo ".config/nvim not found" && exit 0
+
+gfind ${HOME}/.config/nvim -type d -exec chmod 700 {} \;
+gfind ${HOME}/.config/nvim -type f -exec chmod 600 {} \;
+
+[[ ! -e $(which jq) ]] && echo "jq not found" && exit 0
+nvim --headless "+Lazy! sync" +qa
+sleep 5
+
+if [[ ! -f ${HOME}/.config/nvim/lazyvim.json ]]; then
+  cat > ${HOME}/.config/nvim/lazyvim.json <<'EOF'
+{
+  "extras": [],
+  "install_version": 0,
+  "version": 0
+}
+EOF
+fi
+EXTRAS=(
+  "lazyvim.plugins.extras.ai.claudecode"
+  "lazyvim.plugins.extras.coding.luasnip"
+  "lazyvim.plugins.extras.coding.mini-comment"
+  "lazyvim.plugins.extras.coding.mini-surround"
+  "lazyvim.plugins.extras.coding.nvim-cmp"
+  "lazyvim.plugins.extras.coding.yanky"
+  "lazyvim.plugins.extras.dap.core"
+  "lazyvim.plugins.extras.editor.mini-diff"
+  "lazyvim.plugins.extras.editor.mini-files"
+  "lazyvim.plugins.extras.editor.mini-move"
+  "lazyvim.plugins.extras.editor.outline"
+  "lazyvim.plugins.extras.lang.git"
+  "lazyvim.plugins.extras.lang.go"
+  "lazyvim.plugins.extras.lang.json"
+  "lazyvim.plugins.extras.lang.markdown"
+  "lazyvim.plugins.extras.lang.python"
+  "lazyvim.plugins.extras.lang.rust"
+  "lazyvim.plugins.extras.lang.sql"
+  "lazyvim.plugins.extras.lang.terraform"
+  "lazyvim.plugins.extras.lang.toml"
+  "lazyvim.plugins.extras.lang.yaml"
+  "lazyvim.plugins.extras.lsp.none-ls"
+  "lazyvim.plugins.extras.ui.indent-blankline"
+  "lazyvim.plugins.extras.ui.mini-indentscope"
+  "lazyvim.plugins.extras.ui.treesitter-context"
+  "lazyvim.plugins.extras.util.chezmoi"
+  "lazyvim.plugins.extras.util.gh"
+  "lazyvim.plugins.extras.vscode"
+)
+JSON_ARRAY=$(printf '%s\n' "${EXTRAS[@]}" | jq -R . | jq -s .)
+
+jq --argjson e "$JSON_ARRAY" '.extras += $e' \
+  ~/.config/nvim/lazyvim.json > /tmp/lazyvim.json \
+  && mv /tmp/lazyvim.json ~/.config/nvim/lazyvim.json   
+{{ end -}}
