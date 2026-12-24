@@ -1,31 +1,25 @@
-{{- if eq .chezmoi.username "st_lim" }}
-#!/usr/bin/env zsh
-# bun
-export BUN_INSTALL=$(mise where bun)
-export PATH="$BUN_INSTALL/bin:$PATH"
-
+{{ if eq .chezmoi.username "st_lim" -}}
+#!/bin/zsh
+##################################################
 # mise 
+##################################################
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
-eval "$($(brew --prefix)/bin/mise activate zsh)"
+zinit from"gh-r" bpick"*(linux|macos)-(x64|arm64).tar.xz" \
+  mv"mise/* -> ." \
+  atclone'rmdir mise; export PATH="$PWD/bin:$PATH"; mise completion zsh > _mise' \
+  atpull"%atclone" \
+  lman \
+  atload'eval "$(mise activate zsh)"' \
+  sbin"bin/mise" pick"/dev/null" \
+for jdx/mise
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load mise...${time_taken}ms...Done"
 
+##################################################
 # Make Python use UTF-8 encoding for output to stdin, stdout, and stderr.
+##################################################
 export PYTHONIOENCODING='UTF-8';
-
-# PATH extension
-PATH=${HOME}/.cargo/bin:${PATH}
-# PATH=${JAVA_HOME}/bin:${PATH}
-export PATH
-
-# pnpm
-export PNPM_HOME="${HOME}/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
 
 export OP_ACCOUNT=ZIHBVUAYI5HSHAR46C5HVWCUOQ
 {{ end -}}
