@@ -3,6 +3,7 @@ type = "git-repo"
 url = "https://github.com/zdharma-continuum/zinit.git"
 exact = false
 refreshPeriod = "168h"
+stripComponents = 1
 [".config/eza/theme.yml"]
 type = "file"
 url = "https://raw.githubusercontent.com/eza-community/eza-themes/refs/heads/main/themes/gruvbox-dark.yml"
@@ -10,4 +11,6 @@ refreshPeriod = "168h"
 [".config/nvim"]
 type = "git-repo"
 url = "https://github.com/LazyVim/starter.git"
+exact = false
 refreshPeriod = "168h"
+stripComponents = 1

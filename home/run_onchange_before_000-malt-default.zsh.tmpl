@@ -1,0 +1,59 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/zsh
+###############################################################################
+# MacPorts installs
+###############################################################################
+{{ if ne .chezmoi.arch "arm64" -}}
+{{   range .brew.default.ports }}
+port install {{ . | trim }}
+{{   end -}}
+{{   if eq .chezmoi.username "st_lim" -}}
+{{     range .brew.dev.ports }}
+port install {{ . | trim }}
+{{     end -}} 
+{{   end -}}
+{{ end -}}
+###############################################################################
+# Malt bundle installs
+###############################################################################
+cat > /tmp/Brewfile <<EOF
+{{ range .brew.default.taps -}}
+tap {{ . | trim | quote }}
+{{ end -}}
+{{ if eq .chezmoi.username "st_lim" -}}
+{{   range .brew.dev.taps -}}
+tap {{ . | trim | quote }}
+{{   end -}}
+{{ end -}}
+
+{{ if eq .chezmoi.arch "arm64" -}}
+{{   range .brew.default.brews -}}
+brew {{ . | trim | quote }}
+{{   end -}}
+{{   if eq .chezmoi.username "st_lim" -}}
+{{     range .brew.dev.brews -}}
+brew {{ . | trim | quote }}
+{{     end -}}
+{{   end -}}
+{{ end -}}
+
+{{ range .brew.default.casks -}}
+cask {{ . | trim | quote }}
+{{ end -}}
+{{ if eq .chezmoi.username "st_lim" -}}
+{{   range .brew.dev.casks -}}
+cask {{ . | trim | quote }}
+{{   end -}}
+{{ end -}}
+EOF
+malt bundle install /tmp/Brewfile
+###############################################################################
+# Mac Apple Store
+###############################################################################
+cat > /tmp/MAS <<EOF
+{{ range .brew.default.mas -}}
+mas {{ .keyname | trim | quote }}, id: {{- .keyid | trim }}
+{{ end -}}
+EOF
+malt bundle install /tmp/MAS
+{{ end -}}

@@ -6,7 +6,7 @@
     <string>com.kanata.daemon</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/opt/homebrew/bin/kanata</string>
+        <string>/opt/malt/bin/kanata</string>
         <string>--cfg</string>
         <string>/Users/st_lim/.config/kanata/kanata.kbd</string>
     </array>

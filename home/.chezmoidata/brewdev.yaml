@@ -37,7 +37,6 @@ brew:
     casks:
       - "claude"
       - "claude-code"
-      - "codex"
       - "github"
       - "google-gemini"
       - "orbstack"

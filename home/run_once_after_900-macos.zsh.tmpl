@@ -5,17 +5,7 @@
 
 # Close any open System Preferences panes, to prevent them from overriding
 # settings we’re about to change
-osascript -e 'tell application "System Preferences" to quit'
-
-# Ask for the administrator password upfront
-sudo -v
-
-# Keep-alive: update existing `sudo` time stamp until `.macos` has finished
-while true; do
-  sudo -n true
-  sleep 60
-  kill -0 "$$" || exit
-done 2>/dev/null &
+osascript -e 'tell application "System Preferences" to quit' > /dev/null 2>&1
 
 ###############################################################################
 # General UI/UX                                                               #
@@ -23,76 +13,76 @@ done 2>/dev/null &
 {{- $computerName := output "scutil" "--get" "ComputerName" | trim }}
 {{- if not (eq .chezmoi.hostname $computerName) }}
 # Set computer name (as done via System Preferences → Sharing)
-sudo scutil --set ComputerName {{ .chezmoi.hostname }}
-sudo scutil --set HostName {{ .chezmoi.hostname }}
-sudo scutil --set LocalHostName {{ .chezmoi.hostname }} 
-sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string {{ .chezmoi.hostname }}
+sudo scutil --set ComputerName {{ .chezmoi.hostname }} > /dev/null 2>&1
+sudo scutil --set HostName {{ .chezmoi.hostname }} > /dev/null 2>&1
+sudo scutil --set LocalHostName {{ .chezmoi.hostname }}  > /dev/null 2>&1
+sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string {{ .chezmoi.hostname }} > /dev/null 2>&1
 ## sudo systemsetup -setcomputername {{ .chezmoi.hostname }} >/dev/null
 {{ end -}}
  
 # Disable the sound effects on boot
-osascript -e "set volume with output muted"
+osascript -e "set volume with output muted" > /dev/null 2>&1
 
 # Disable Creation of Metadata Files on Network Volumes
-defaults write com.apple.desktopservices "DSDontWriteNetworkStores" -bool "true"
+defaults write com.apple.desktopservices "DSDontWriteNetworkStores" -bool "true" > /dev/null 2>&1
  
 # Set the timezone; see `sudo systemsetup -listtimezones` for other values
-sudo systemsetup -settimezone "Asia/Singapore" 2>/dev/null
+sudo systemsetup -settimezone "Asia/Singapore" > /dev/null 2>&1
 
 ###############################################################################
 # Screen                                                                      #
 ###############################################################################
 # Save screenshots to the Pictures directory
-defaults write com.apple.screencapture "location" -string "~/Pictures"
-killall SystemUIServer
+defaults write com.apple.screencapture "location" -string "~/Pictures" > /dev/null 2>&1
+killall SystemUIServer > /dev/null 2>&1
 
 ###############################################################################
 # Clock                                                                       #
 ###############################################################################
-defaults write com.apple.menuextra.clock "FlashDateSeparators" -bool "true"
-defaults write com.apple.menuextra.clock "IsAnalog" -bool "false"
-defaults write com.apple.menuextra.clock "Show24Hour" -bool "true"
-defaults write com.apple.menuextra.clock "ShowDate" -bool "true"
-defaults write com.apple.menuextra.clock "ShowDayOfWeek" -bool "true"
-defaults write com.apple.menuextra.clock "ShowSeconds" -bool "true"
-killall SystemUIServer
+defaults write com.apple.menuextra.clock "FlashDateSeparators" -bool "true" > /dev/null 2>&1
+defaults write com.apple.menuextra.clock "IsAnalog" -bool "false" > /dev/null 2>&1
+defaults write com.apple.menuextra.clock "Show24Hour" -bool "true" > /dev/null 2>&1
+defaults write com.apple.menuextra.clock "ShowDate" -bool "true" > /dev/null 2>&1
+defaults write com.apple.menuextra.clock "ShowDayOfWeek" -bool "true" > /dev/null 2>&1
+defaults write com.apple.menuextra.clock "ShowSeconds" -bool "true" > /dev/null 2>&1
+killall SystemUIServer > /dev/null 2>&1
 
 ###############################################################################
 # Trackpad, mouse, keyboard, Bluetooth accessories, and input                 #
 ###############################################################################
 # Set language and text formats
-defaults write NSGlobalDomain "AppleInterfaceStyle" -string "Dark"
-defaults write NSGlobalDomain "AppleLanguages" -array "en-SG" "zh-Hans-SG"
-defaults write NSGlobalDomain "AppleLocale" -string "en_SG"
+defaults write NSGlobalDomain "AppleInterfaceStyle" -string "Dark" > /dev/null 2>&1
+defaults write NSGlobalDomain "AppleLanguages" -array "en-SG" "zh-Hans-SG" > /dev/null 2>&1
+defaults write NSGlobalDomain "AppleLocale" -string "en_SG" > /dev/null 2>&1
 
 ###############################################################################
 # Finder                                                                      #
 ###############################################################################
 # Finder: show all filename extensions
-defaults write NSGlobalDomain "AppleShowAllExtensions" -bool "true"
+defaults write NSGlobalDomain "AppleShowAllExtensions" -bool "true" > /dev/null 2>&1
 # Keep folders on top when sorting by name
-defaults write com.apple.finder "_FXSortFoldersFirst" -bool "true"
+defaults write com.apple.finder "_FXSortFoldersFirst" -bool "true" > /dev/null 2>&1
 # Set the default view style for folders without custom setting
-defaults write com.apple.finder "FXPreferredViewStyle" -string "clmv"
+defaults write com.apple.finder "FXPreferredViewStyle" -string "clmv" > /dev/null 2>&1
 # Finder: allow quitting via ⌘ + Q; doing so will also hide desktop icons
-defaults write com.apple.finder "QuitMenuItem" -bool "true"
+defaults write com.apple.finder "QuitMenuItem" -bool "true" > /dev/null 2>&1
 # Finder: show status bar
-defaults write com.apple.finder "ShowStatusBar" -bool "true"
+defaults write com.apple.finder "ShowStatusBar" -bool "true" > /dev/null 2>&1
 # Show the ~/Library folder
-chflags nohidden ~/Library
+chflags nohidden ~/Library > /dev/null 2>&1
 # Show the /Volumes folder
-sudo chflags nohidden /Volumes
-killall Finder
+sudo chflags nohidden /Volumes > /dev/null 2>&1
+killall Finder > /dev/null 2>&1
 
 ###############################################################################
 # Dock, Dashboard, and hot corners                                            #
 ###############################################################################
 # Automatically hide and show the Dock
-defaults write com.apple.dock "autohide" -bool "true"
+defaults write com.apple.dock "autohide" -bool "true" > /dev/null 2>&1
 # Put the dock on the right of the screen
-defaults write com.apple.dock "orientation" -string "right"
+defaults write com.apple.dock "orientation" -string "right" > /dev/null 2>&1
 # Set the icon size of Dock items to 16 pixels
-defaults write com.apple.dock "tilesize" -int "16"
+defaults write com.apple.dock "tilesize" -int "16" > /dev/null 2>&1
 # Hot corners
 # Possible values:
 #  0: no-op
@@ -107,32 +97,32 @@ defaults write com.apple.dock "tilesize" -int "16"
 # 12: Notification Center
 # 13: Lock Screen
 # Top left screen corner → Mission Control
-defaults write com.apple.dock wvous-tl-corner -int 2
-defaults write com.apple.dock wvous-tl-modifier -int 0
+defaults write com.apple.dock wvous-tl-corner -int 2 > /dev/null 2>&1
+defaults write com.apple.dock wvous-tl-modifier -int 0 > /dev/null 2>&1
 # Top right screen corner → Desktop
-defaults write com.apple.dock wvous-tr-corner -int 2
-defaults write com.apple.dock wvous-tr-modifier -int 0
+defaults write com.apple.dock wvous-tr-corner -int 2 > /dev/null 2>&1
+defaults write com.apple.dock wvous-tr-modifier -int 0 > /dev/null 2>&1
 # Bottom left screen corner → Launchpad
-defaults write com.apple.dock wvous-bl-corner -int 11
-defaults write com.apple.dock wvous-bl-modifier -int 0
+defaults write com.apple.dock wvous-bl-corner -int 11 > /dev/null 2>&1
+defaults write com.apple.dock wvous-bl-modifier -int 0 > /dev/null 2>&1
 # Bottom right screen corner → Start screen saver
-defaults write com.apple.dock wvous-br-corner -int 13
-defaults write com.apple.dock wvous-br-modifier -int 0
-killall Dock
+defaults write com.apple.dock wvous-br-corner -int 13 > /dev/null 2>&1
+defaults write com.apple.dock wvous-br-modifier -int 0 > /dev/null 2>&1
+killall Dock > /dev/null 2>&1
 
 ###############################################################################
 # Spotlight                                                                   #
 ###############################################################################
 # Load new settings before rebuilding the index
-killall mds >/dev/null 2>&1
+killall mds > /dev/null 2>&1
 # Make sure indexing is enabled for the main volume
-sudo mdutil -i on / >/dev/null
+sudo mdutil -i on / > /dev/null 2>&1
 # Rebuild the index from scratch
-sudo mdutil -E / >/dev/null
+sudo mdutil -E / > /dev/null 2>&1
 
 ###############################################################################
 # Time Machine                                                                #
 ###############################################################################
 # Disable local Time Machine backups
-sudo tmutil enable
+sudo tmutil enable > /dev/null 2>&1
 {{ end -}}

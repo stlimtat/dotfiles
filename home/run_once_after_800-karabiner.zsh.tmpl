@@ -1,11 +1,13 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/zsh
 
+if [[ ! -d /Applications/.Karabiner-VirtualHIDDevice-Manager.app ]]; then
+  curl -s https://api.github.com/repos/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest \
+    | jq -r '.assets[] | select(.name | test("\\.pkg$")) | .browser_download_url' \
+    | xargs curl -LJO
+  open Karabiner-DriverKit-VirtualHIDDevice*.pkg
+fi
 
-curl -s https://api.github.com/repos/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest \
-  | jq -r '.assets[] | select(.name | test("\\.pkg$")) | .browser_download_url' \
-  | xargs curl -LJO
-      
 echo "####################################################################################################"
 echo "Run the following:"
 echo "/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate"
@@ -26,6 +28,11 @@ echo "Current System Integrity Protection Configuration: ${CSR_STATUS}"
 echo "###################################################################################################"
 if [[ "${CSR_STATUS}" == "disabled." ]]; then
   /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
+fi
+
+if [[ -f ${HOME}/.config/kanata/kanata.kbd ]]; then
+  VALID=$(kanata --cfg ${HOME}/.config/kanata/kanata.kbd --check | grep "config file is valid")
+  [[ -z ${VALID} ]] && echo "Config file is not valid" && exit 0
 fi
 
 for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do

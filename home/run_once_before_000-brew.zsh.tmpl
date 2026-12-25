@@ -1,10 +1,18 @@
-{{ if (and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64")) -}}
+{{ if eq .chezmoi.os "darwin" -}}
 #!/bin/zsh
 
+{{ if eq .chezmoi.arch "arm64" -}}
 HOMEBREW_HOME=/opt/homebrew
 if [[ ! -d "${HOMEBREW_HOME}/Caskroom" ]]; then
   NONINTERACTIVE=1 \
     bash -c \
     "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  eval $(${HOMEBREW_HOME}/bin/brew shellenv)
+fi
+{{ end -}}
+MALT_BIN_HOME=/usr/local
+if [[ ! -f ${MALT_BIN_HOME}/bin/malt ]]; then
+   curl -fsSL https://raw.githubusercontent.com/indaco/malt/main/scripts/install.sh |\
+     MALT_ALLOW_UNVERIFIED=1 bash
 fi
 {{ end -}}

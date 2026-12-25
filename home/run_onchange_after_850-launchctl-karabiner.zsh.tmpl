@@ -34,10 +34,11 @@ for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
   fi
   echo "launchctl enable/bootout/bootstrap ${myfile}"
   echo "####################################################################################################"
-  STATUS=$(launchctl print system /Library/LaunchDaemons/${myfile}.plist | grep state | head -n1 | cut -d= -f2)
+  STATUS=$(launchctl print system/${myfile} | grep state | head -n1 | cut -d= -f2)
   if [[ "${STATUS}" != "running" ]]; then
     sudo launchctl enable system/${myfile} > /dev/null 2>&1
     sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
+    sudo rm -rf /tmp/${myfile}.*
     sleep 5
     sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
     bat /tmp/${myfile}.*

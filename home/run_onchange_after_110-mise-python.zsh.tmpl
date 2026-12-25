@@ -3,7 +3,10 @@
 ##################################################
 # Check if python already configured
 ##################################################
-[[ -n "$(mise list | grep brew)" ]] && echo "Mise brew configured already" && exit 0
+if [[ -n "$(mise list | grep brew)" ]]; then
+  echo "Mise brew configured already"
+  exit 0
+fi
 
 ##################################################
 # Set up macos python and homebrew python
