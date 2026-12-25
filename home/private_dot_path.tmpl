@@ -4,16 +4,23 @@
 ##################################################
 # Set PATH, MANPATH, etc., for Homebrew.
 ##################################################
-eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+if [[ -f /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+fi
+case ":$PATH:" in
+  *":/usr/local:"*) ;;
+  *) export PATH="/usr/local/bin:/usr/local/sbin:$PATH" ;;
+esac
+if [[ -f /usr/local/bin/malt ]]; then
+  eval "$(/usr/local/bin/malt shellenv)"
+fi
 {{ end -}}
 {{ if ne .chezmoi.arch "arm64" -}}
 ##################################################
 # Set PATH, MANPATH, etc., for Malt and MacPort
 ##################################################
-eval "$(/usr/local/bin/malt shellenv)"
 export BREW_PREFIX=/opt/local
 export MACPORT_PREFIX=/opt/local
-export MALT_PREFIX=/opt/malt
 
 # Read by every zsh, interactive or not. Non-interactive shells (Claude Code's
 # terminal, scripts, `uv run`) never read .zshrc, so tools installed under Malt
