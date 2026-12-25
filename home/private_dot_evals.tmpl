@@ -163,9 +163,20 @@ end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load zsh history options...${time_taken}ms...Done"
 
+# ===================================================================
 # 1password
+# ===================================================================
 start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 source ${HOME}/.config/op/plugins.sh
 end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
 time_taken=$((end_time - start_time))
 echo "Load 1password...${time_taken}ms...Done"
+
+# ===================================================================
+# zsh-wezterm
+# ===================================================================
+start_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+zinit light seankoji-com/zsh-wezterm
+end_time=$({{- .chezmoi.dateCmd }} +%s%3N)
+time_taken=$((end_time - start_time))
+echo "Load zsh-wezterm shell integration...${time_taken}ms...Done"
