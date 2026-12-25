@@ -5,14 +5,14 @@
 # Set PATH, MANPATH, etc., for Homebrew.
 ##################################################
 if [[ -f /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+  eval $(/opt/homebrew/bin/brew shellenv zsh)
 fi
 case ":$PATH:" in
   *":/usr/local:"*) ;;
-  *) export PATH="/usr/local/bin:/usr/local/sbin:$PATH" ;;
+  *) export PATH="/usr/local/bin:/usr/local/sbin${PATH+:$PATH}" ;;
 esac
 if [[ -f /usr/local/bin/malt ]]; then
-  eval "$(/usr/local/bin/malt shellenv)"
+  eval $(/usr/local/bin/malt shellenv)
 fi
 {{ end -}}
 {{ if ne .chezmoi.arch "arm64" -}}
@@ -27,17 +27,17 @@ export MACPORT_PREFIX=/opt/local
 # were invisible to them. Guarded so .zshrc's own prepend doesn't duplicate it.
 case ":$PATH:" in
   *":${MACPORT_PREFIX}:"*) ;;
-  *) export PATH="${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin:$PATH" ;;
+  *) export PATH="${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin${PATH+:$PATH}" ;;
 esac
 case ":$PATH:" in
   *":${MALT_PREFIX}:"*) ;;
-  *) export PATH="${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin:$PATH" ;;
+  *) export PATH="${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin${PATH+:$PATH}" ;;
 esac
 {{ end -}}
 
 # gh through 1Password everywhere: a shim ahead of the real gh (see the shim).
 case ":$PATH:" in
-  *":$HOME/.local/share/op-shims/bin:"*) ;;
-  *) export PATH="$HOME/.local/share/op-shims/bin:$PATH" ;;
+  *":${HOME}/.local/share/op-shims/bin:"*) ;;
+  *) export PATH="${HOME}/.local/share/op-shims/bin${PATH+:$PATH}" ;;
 esac
 {{ end -}}
