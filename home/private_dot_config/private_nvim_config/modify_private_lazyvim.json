@@ -1,0 +1,136 @@
+{
+  {- /* chezmoi:modify-template */ -
+  }
+}
+{
+  {- $config := .chezmoi.stdin | default "{ \"extras\": [], \"install_version\": 0, \"version\": 0}" | fromJson -
+  }
+}
+{
+  {- $modified = deepCopy $config -
+  }
+}
+{
+  {- $extras_list := index $config "extras" | default list -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.ai.claudecode" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.coding.luasnip" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.coding.mini-comment" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.coding.mini-surround" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.coding.nvim-cmp" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.coding.yanky" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.dap.core" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.editor.mini-diff" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.editor.mini-files" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.editor.mini-move" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.editor.outline" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.git" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.go" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.json" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.markdown" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.python" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.rust" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.sql" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.terraform" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.toml" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lang.yaml" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.lsp.none-ls" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.ui.indent-blankline" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.ui.mini-indentscope" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.ui.treesitter-context" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.util.chezmoi" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.util.gh" -
+  }
+}
+{
+  {- $extras_list := append $extras_list "lazyvim.plugins.extras.vscode" | uniq | sortAlpha -
+  }
+}
+{
+  {- $_ := set $config "extras" $extras_list -
+  }
+}
+{
+  {- $config | toPrettyJson -
+  }
+}
