@@ -32,11 +32,15 @@ Host 192.168.25.100 omv
   IdentityFile ~/.ssh/omv-stlim.pub
   IdentitiesOnly yes
 Host gh gh-st github.com
+  # Post-quantum key exchange first: macOS's own list puts ecdh-sha2-nistp256 ahead of it.
+  KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
   HostName github.com
   User git
   IdentityFile ~/.ssh/gh-stlimtat.pub
   IdentitiesOnly yes
 Host gh-syberai
+  # Post-quantum key exchange first: macOS's own list puts ecdh-sha2-nistp256 ahead of it.
+  KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
   HostName github.com
   User git
   IdentityFile ~/.ssh/gh-syberai.pub
