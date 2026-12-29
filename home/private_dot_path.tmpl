@@ -11,15 +11,10 @@ case ":$PATH:" in
   *":/usr/local:"*) ;;
   *) export PATH="/usr/local/bin:/usr/local/sbin${PATH+:$PATH}" ;;
 esac
-if [[ -f /usr/local/bin/malt ]]; then
-  eval $(/usr/local/bin/malt shellenv)
-fi
-{{ end -}}
-{{ if ne .chezmoi.arch "arm64" -}}
+{{ else if eq .chezmoi.arch "amd64" -}}
 ##################################################
 # Set PATH, MANPATH, etc., for Malt and MacPort
 ##################################################
-export BREW_PREFIX=/opt/local
 export MACPORT_PREFIX=/opt/local
 
 # Read by every zsh, interactive or not. Non-interactive shells (Claude Code's
@@ -29,10 +24,11 @@ case ":$PATH:" in
   *":${MACPORT_PREFIX}:"*) ;;
   *) export PATH="${MACPORT_PREFIX}/bin:${MACPORT_PREFIX}/sbin${PATH+:$PATH}" ;;
 esac
-case ":$PATH:" in
-  *":${MALT_PREFIX}:"*) ;;
-  *) export PATH="${MALT_PREFIX}/bin:${MALT_PREFIX}/sbin${PATH+:$PATH}" ;;
-esac
+if [[ -f /usr/local/bin/brew ]]; then
+  eval $(/usr/local/bin/brew shellenv zsh)
+fi
 {{ end -}}
-
+if [[ -f /usr/local/bin/malt ]]; then
+  eval $(/usr/local/bin/malt shellenv)
+fi
 {{ end -}}

@@ -3,16 +3,24 @@
 ###############################################################################
 # MacPorts installs
 ###############################################################################
-{{ if ne .chezmoi.arch "arm64" -}}
-{{   range .brew.default.ports }}
-port install {{ . | trim }}
+{{ if eq .chezmoi.arch "amd64" -}}
+# {{   range .brew.default.ports }}
+# port install {{ . | trim }}
+# {{   end -}}
+# {{   if eq .chezmoi.username "st_lim" -}}
+# {{     range .brew.dev.ports }}
+# port install {{ . | trim }}
+# {{     end -}} 
+# {{   end -}}
+{{   range .brew.default.brews -}}
+brew {{ . | trim | quote }}
 {{   end -}}
 {{   if eq .chezmoi.username "st_lim" -}}
-{{     range .brew.dev.ports }}
-port install {{ . | trim }}
-{{     end -}} 
-{{   end -}}
+{{     range .brew.dev.brews -}}
+brew {{ . | trim | quote }}
+{{     end -}}
 {{ end -}}
+
 ###############################################################################
 # Malt bundle installs
 ###############################################################################
