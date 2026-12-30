@@ -4,6 +4,14 @@
 Include ~/.orbstack/ssh/config
 Include ~/.colima/ssh_config
 Include ~/.ssh/1Password/config
+{{ if and (eq .chezmoi.username "st_lim") (stat (joinPath .chezmoi.homeDir ".ssh/gh-stlimtat-agent")) -}}
+# GitHub as stlimtat uses a key file on this Mac, so git never waits for 1Password.
+# It has to come before "Host *": ssh keeps the first value it finds.
+Host gh gh-st github.com
+  IdentityAgent none
+  IdentityFile ~/.ssh/gh-stlimtat-agent
+  IdentitiesOnly yes
+{{ end -}}
 Host *
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 {{ if or (eq .chezmoi.username "spteo") (eq .chezmoi.username "st_lim") -}}
@@ -36,7 +44,9 @@ Host gh gh-st github.com
   KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
   HostName github.com
   User git
+{{- if not (stat (joinPath .chezmoi.homeDir ".ssh/gh-stlimtat-agent")) }}
   IdentityFile ~/.ssh/gh-stlimtat.pub
+{{- end }}
   IdentitiesOnly yes
 Host gh-syberai
   # Post-quantum key exchange first: macOS's own list puts ecdh-sha2-nistp256 ahead of it.

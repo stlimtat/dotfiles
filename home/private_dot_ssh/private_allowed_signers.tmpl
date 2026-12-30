@@ -1,3 +1,4 @@
 {{- if eq .chezmoi.username "st_lim" }}
-{{- .chezmoi.email }} namespaces="git" {{ (index (onepassword "vhz2umqol7of3qy3mlogdna2ni" "bxgujuns5jkybbn7fdnxepi34i" "ZIHBVUAYI5HSHAR46C5HVWCUOQ").fields 0).value -}}
+{{- .chezmoi.email }} namespaces="git" {{ (index (onepassword "vhz2umqol7of3qy3mlogdna2ni" "bxgujuns5jkybbn7fdnxepi34i" "ZIHBVUAYI5HSHAR46C5HVWCUOQ").fields 0).value }}
+{{ .chezmoi.email }} namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdq+l18S0ar6l+GXSYwflqwT+y/Pab6GKc1t2okZjgE
 {{ end -}}

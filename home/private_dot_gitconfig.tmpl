@@ -70,7 +70,11 @@
 [gpg]
 	format = ssh
 [gpg "ssh"]
+{{- if and (eq .chezmoi.username "st_lim") (stat (joinPath .chezmoi.homeDir ".ssh/gh-stlimtat-agent")) }}
+  program = /usr/bin/ssh-keygen
+{{- else }}
   program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+{{- end }}
 	allowedSignersFile = {{ .chezmoi.homeDir -}}/.ssh/allowed_signers
 [help]
   # Automatically correct and execute mistyped commands
@@ -110,7 +114,11 @@
   email = {{ .chezmoi.email | lower }}
 {{- if eq .chezmoi.username "st_lim" }}
   name = Swee Tat Lim
+{{- if stat (joinPath .chezmoi.homeDir ".ssh/gh-stlimtat-agent") }}
+  signingkey = /Users/st_lim/.ssh/gh-stlimtat-agent
+{{- else }}
   signingkey = /Users/st_lim/.ssh/gh-stlimtat.pub
+{{- end }}
 {{- else if eq .chezmoi.username "spteo" }}
   name = Soo Pheng Teo
   signingkey = /Users/spteo/.ssh/gh-spteo.pub
