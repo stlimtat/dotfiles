@@ -30,7 +30,8 @@ fi
 {{ end -}}
 if [[ -f /usr/local/bin/malt ]]; then
   eval $(/usr/local/bin/malt shellenv)
-  fpath[1,0]="/opt/malt/share/zsh/site-functions";
+  fpath[1,0]="/opt/malt/share/zsh/site-functions"
+  fpath+="${HOME}/.zsh/completions"
   export FPATH;
 fi
 {{ end -}}

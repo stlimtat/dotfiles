@@ -1,0 +1,381 @@
+#compdef malt mt
+#
+# zsh completion for malt
+#
+# Install (temporary, current shell only) — run AFTER `compinit`:
+#   eval "$(malt completions zsh)"
+#
+# Install (permanent):
+#   malt completions zsh > "${fpath[1]}/_malt"
+#
+# Requires: autoload -Uz compinit && compinit
+
+_malt() {
+    local curcontext="$curcontext" state line
+    local -a commands
+
+    commands=(
+        'install:Install formulas, casks, or tap formulas'
+        'reinstall:Wipe and re-materialise an installed package'
+        'uninstall:Remove installed packages'
+        'remove:Remove installed packages (alias for uninstall)'
+        'upgrade:Upgrade installed packages'
+        'update:Refresh metadata cache'
+        'outdated:List packages whose installed version differs from the tap'
+        'list:List installed packages'
+        'ls:List installed packages (alias for list)'
+        'info:Show detailed package information'
+        'search:Search formulas and casks'
+        'uses:Show installed packages that depend on a formula'
+        'deps:Show what a formula depends on (forward of `uses`)'
+        'which:Resolve a prefix binary to its owning keg'
+        'vulns:Report open advisories for installed formulae'
+        'doctor:System health check'
+        'tap:Manage taps'
+        'untap:Remove a tap'
+        'migrate:Import existing Homebrew installation'
+        'rollback:Revert a package to its previous version'
+        'link:Create symlinks for an installed keg'
+        'unlink:Remove symlinks (keg stays installed)'
+        'pin:Protect an installed formula or cask from upgrade'
+        'unpin:Lift the pin on an installed formula or cask'
+        'run:Run a package binary without installing'
+        'version:Show version or self-update'
+        'completions:Generate shell completion scripts'
+        'shellenv:Print PATH/MANPATH/HOMEBREW_PREFIX exports for shell init'
+        'backup:Dump installed packages to a restorable text file'
+        'restore:Reinstall every package listed in a backup file'
+        'purge:Housekeeping or full wipe (requires a scope flag)'
+        'cleanup:Shorthand for purge --housekeeping (safe daily-driver)'
+        'services:Manage long-running launchd services'
+        'tui:Interactive dashboard (search, installed, outdated, services, doctor)'
+        'bundle:Install or export a Brewfile/Maltfile.json bundle'
+        'help:Show help'
+    )
+
+    _arguments -C \
+        '(--verbose -v)'{--verbose,-v}'[Verbose output]' \
+        '--debug[Surface every DSL diagnostic (implies verbose)]' \
+        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+        '--json[JSON output]' \
+        '--output-format=ndjson[Stream one JSON event per state transition]' \
+        '--dry-run[Preview without executing]' \
+        '--offline[Serve every fetch from the snapshot cache; fail fast on a miss]' \
+        '(- : *)'{--help,-h}'[Show help]' \
+        '(- : *)--version[Show version]' \
+        '1: :->command' \
+        '*:: :->args' && return 0
+
+    case $state in
+        command)
+            _describe -t commands 'malt command' commands
+            ;;
+        args)
+            case $words[1] in
+                install)
+                    _arguments \
+                        '--cask[Force cask installation]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Force formula installation]' \
+                        '--formulae[Alias of --formula]' \
+                        '--local[Install from a local .rb path]:formula:_files -g "*.rb"' \
+                        '--dry-run[Show what would be installed]' \
+                        '--force[Overwrite existing installations]' \
+                        '--download-only[Warm the bottle, cask, or tap-archive cache; skip install]' \
+                        '--only-deps[Install transitive deps, skip the requested package]' \
+                        '--only-dependencies[Brew-parity alias of --only-deps]' \
+                        '--isolate-deps[Keep transitive deps out of <prefix>/bin and <prefix>/sbin]' \
+                        '--isolate-dependencies[Alias of --isolate-deps]' \
+                        '--use-system-ruby=[Run post_install via system Ruby for the named kegs]:names:' \
+                        '--allow-unpinned[Install a sha256 :no_check tap or local recipe unverified]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+                        '--json[Output result as JSON]' \
+                        '*::package:'
+                    ;;
+                reinstall)
+                    _arguments \
+                        '--cask[Pick the cask when a formula shares its name]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Pick the formula when a cask shares its name]' \
+                        '--formulae[Alias of --formula]' \
+                        '--dry-run[Show what would be reinstalled]' \
+                        '--isolate-deps[Apply isolation to any newly fetched dep]' \
+                        '--isolate-dependencies[Alias of --isolate-deps]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+                        '--json[Output result as JSON]' \
+                        '*::package:'
+                    ;;
+                uninstall|remove)
+                    _arguments \
+                        '--cask[Treat all named arguments as casks]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Treat all named arguments as formulae]' \
+                        '--formulae[Alias of --formula]' \
+                        '(--force -f)'{--force,-f}'[Remove even if depended on]' \
+                        '--dry-run[Show what would be removed]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+                        '*::package:'
+                    ;;
+                upgrade)
+                    _arguments \
+                        '--cask[Upgrade casks only]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Upgrade formulas only]' \
+                        '--formulae[Alias of --formula]' \
+                        '--dry-run[Show what would be upgraded]' \
+                        '--pinned[Audit pinned formulas + casks (requires --dry-run or --force)]' \
+                        '(--force -f)'{--force,-f}'[Bypass pin protection]' \
+                        '--isolate-deps[Apply isolation to deps newly pulled in by this upgrade]' \
+                        '--isolate-dependencies[Alias of --isolate-deps]' \
+                        '--use-system-ruby=[Run post_install via system Ruby for the named kegs]:names:' \
+                        '--allow-unpinned[Upgrade a sha256 :no_check tap package unverified]' \
+                        '*::package:'
+                    ;;
+                pin|unpin)
+                    _arguments \
+                        '--cask[Target the cask of that name]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Target the formula of that name]' \
+                        '--formulae[Alias of --formula]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+                        '*::keg:'
+                    ;;
+                run)
+                    _arguments \
+                        '--keep[Cache extracted bottle under {cache}/run/<sha256>/]' \
+                        '*::package:'
+                    ;;
+                uses)
+                    _arguments \
+                        '(--recursive -r)'{--recursive,-r}'[Include transitive dependents]' \
+                        '--json[Output as JSON]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress status messages]' \
+                        '*::package:'
+                    ;;
+                deps)
+                    _arguments \
+                        '(--recursive -r)'{--recursive,-r}'[Walk transitive deps]' \
+                        '--installed[Restrict to locally-resolved kegs]' \
+                        '--json[Output as JSON]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress status messages]' \
+                        '*::package:'
+                    ;;
+                which)
+                    _arguments \
+                        '--json[Output as JSON]' \
+                        '*::name-or-path:'
+                    ;;
+                vulns)
+                    _arguments \
+                        '--severity[Only advisories at or above this level]:level:(low medium high critical)' \
+                        '--json[Output as JSON]' \
+                        '*::formula:'
+                    ;;
+                outdated)
+                    _arguments \
+                        '--json[Output as JSON]' \
+                        '--formula[Show outdated formulas only]' \
+                        '--formulae[Alias of --formula]' \
+                        '--cask[Show outdated casks only]' \
+                        '--casks[Alias of --cask]' \
+                        '--pinned-only[Audit pinned formulas + casks only]' \
+                        '--tap[Only packages from <label> (e.g. user/repo)]:tap label:' \
+                        '--refresh[Force live recompute, bypass the cached snapshot]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress status messages]'
+                    ;;
+                update)
+                    _arguments \
+                        '--check[Refresh only the outdated snapshot, skip API cache wipe]' \
+                        '--dry-run[Show what would be cleared or refreshed]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress status messages]'
+                    ;;
+                list|ls)
+                    _arguments \
+                        '--versions[Show version numbers]' \
+                        '--formula[Formulas only]' \
+                        '--formulae[Alias of --formula]' \
+                        '--cask[Casks only]' \
+                        '--casks[Alias of --cask]' \
+                        '--pinned[Pinned packages only]' \
+                        '--tap[Only packages from <label> (e.g. user/repo)]:tap label:' \
+                        '--json[Output as JSON]' \
+                        '--size[With --json: add on-disk size_bytes per row]' \
+                        '--linked[With --json: add link status per row]' \
+                        '(--quiet -q)'{--quiet,-q}'[Names only]' \
+                        '(--verbose -v)'{--verbose,-v}'[One package per line, with the pinned tag]'
+                    ;;
+                info)
+                    _arguments \
+                        '--formula[Show formula info only]' \
+                        '--cask[Show cask info only]' \
+                        '--json[Output as JSON]' \
+                        '*::package:'
+                    ;;
+                search)
+                    _arguments \
+                        '--formula[Search formulas only]' \
+                        '--formulae[Alias of --formula]' \
+                        '--cask[Search casks only]' \
+                        '--casks[Alias of --cask]' \
+                        '--installed[Local DB only, no network]' \
+                        '--api[Force Homebrew API path]' \
+                        '--all[Run local + API and merge results]' \
+                        '--offline[Force --installed, overriding --api and --all]' \
+                        '--json[Output as JSON]' \
+                        '*::query:'
+                    ;;
+                migrate)
+                    _arguments \
+                        '--dry-run[Preview without executing]' \
+                        '--parallel[Migrate kegs concurrently with a bounded worker pool]' \
+                        '--use-system-ruby=[Run post_install via system Ruby for the named kegs]:names:'
+                    ;;
+                rollback)
+                    _arguments \
+                        '--cask[Roll back the cask of that name]' \
+                        '--casks[Alias of --cask]' \
+                        '--formula[Roll back the formula of that name]' \
+                        '--formulae[Alias of --formula]' \
+                        '--dry-run[Preview without executing]' \
+                        '--list[List every reachable store entry for <package>]' \
+                        '--to[Roll back to a specific store entry]:version:' \
+                        '--json[Emit --list output as JSON]' \
+                        '*::package:'
+                    ;;
+                link)
+                    _arguments \
+                        '--overwrite[Replace existing symlinks]' \
+                        '(--force -f)'{--force,-f}'[Same as --overwrite]' \
+                        '--isolate[Remove bin/sbin links and mark a dep isolated]' \
+                        '--all[With --isolate: every dep keg]' \
+                        '*::formula:'
+                    ;;
+                completions|shellenv)
+                    _values 'shell' bash zsh fish
+                    ;;
+                help)
+                    _describe -t commands 'malt command' commands
+                    ;;
+                backup)
+                    _arguments \
+                        '(--output -o)'{--output,-o}'[Write to a specific file]:path:_files' \
+                        '--versions[Pin each entry to its current version]' \
+                        '--services[Include auto-start services so restore re-bootstraps launchd]' \
+                        '(--dry-run -n)'{--dry-run,-n}'[Show where the backup would go without writing it]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]'
+                    ;;
+                restore)
+                    _arguments \
+                        '--dry-run[Preview without installing]' \
+                        '--force[Pass --force to the install]' \
+                        '(--quiet -q)'{--quiet,-q}'[Suppress non-error output]' \
+                        '*:file:_files'
+                    ;;
+                purge)
+                    _arguments \
+                        '--store-orphans[Store blobs no installed keg references]' \
+                        '--unused-deps[Orphaned dependency kegs]' \
+                        '--cache=-[Prune cache files older than N days, and relocated kegs that no bottle backs]::days:' \
+                        '--cache[Prune cache files older than 30 days, and relocated kegs that no bottle backs]' \
+                        '--downloads[Wipe the downloads cache]' \
+                        '--stale-casks[Remove cache + Caskroom for uninstalled casks]' \
+                        '--old-versions[Remove non-latest Cellar versions + retained cask history]' \
+                        '--broken-symlinks[Remove prefix symlinks whose target no longer exists]' \
+                        '--housekeeping[All safe scopes at once]' \
+                        '--wipe[Nuclear: remove every malt artefact]' \
+                        '(--backup -b)'{--backup,-b}'[Write a restorable manifest before deleting]:path:_files' \
+                        '--keep-cache[--wipe only: leave the cache directory intact]' \
+                        '--remove-binary[--wipe only: also unlink /usr/local/bin/{mt,malt}]' \
+                        '(--yes -y)'{--yes,-y}'[Skip every typed confirmation]' \
+                        '(--dry-run -n)'{--dry-run,-n}'[Preview without removing]' \
+                        '(--verbose -v)'{--verbose,-v}'[Show every per-scope item; no truncation, full SHAs]' \
+                        '--json[Single summary object on stdout for scripts]' \
+                        '--output-format=ndjson[Stream one event per scope start/complete + purge_complete]'
+                    ;;
+                version)
+                    _arguments \
+                        '--check[Only report whether a newer release exists]' \
+                        '(--yes -y)'{--yes,-y}'[Skip the confirmation prompt]' \
+                        '--no-verify[Skip signature/checksum verification]' \
+                        '--cleanup[Remove .old backups and staging files]' \
+                        '1:subcommand:(update)'
+                    ;;
+                services)
+                    _arguments \
+                        '--tail[Number of trailing log lines]:lines:' \
+                        '--stderr[Read stderr instead of stdout]' \
+                        '(--follow -f)'{--follow,-f}'[Tail appended bytes until SIGINT]' \
+                        '--json[Output as JSON]' \
+                        '1:subcommand:(list start stop restart status logs)'
+                    ;;
+                bundle)
+                    # Each subcommand refuses the others' flags, so offer only its own.
+                    local -a sub_flags
+                    if [[ $words[2] == install ]]; then
+                        sub_flags=(
+                            '(--dry-run -n)'{--dry-run,-n}'[Preview without installing]'
+                            '--isolate-deps[Apply isolation to transitive deps of every member]'
+                            '--isolate-dependencies[Alias of --isolate-deps]'
+                            '--file[Bundle file to read]:file:_files'
+                        )
+                    elif [[ $words[2] == cleanup ]]; then
+                        sub_flags=(
+                            '(--dry-run -n)'{--dry-run,-n}'[Preview without uninstalling]'
+                            '(--yes -y)'{--yes,-y}'[Skip the confirmation prompt]'
+                            '--file[Bundle file to read]:file:_files'
+                        )
+                    elif [[ $words[2] == remove ]]; then
+                        sub_flags=(
+                            '--purge[Also uninstall the members]'
+                            '(--yes -y)'{--yes,-y}'[Skip the confirmation prompt]'
+                            '(--dry-run -n)'{--dry-run,-n}'[Preview without uninstalling]'
+                        )
+                    elif [[ $words[2] == create ]]; then
+                        sub_flags=(
+                            '--format[Output format]:format:(brewfile json)'
+                            '--services[Include auto-start services (JSON only)]'
+                            '(--dry-run -n)'{--dry-run,-n}'[Preview without writing the file]'
+                        )
+                    elif [[ $words[2] == export ]]; then
+                        sub_flags=(
+                            '--format[Output format]:format:(brewfile json)'
+                            '--services[Include auto-start services (JSON only)]'
+                        )
+                    elif [[ $words[2] == import ]]; then
+                        sub_flags=(
+                            '(--dry-run -n)'{--dry-run,-n}'[Preview without registering the bundle]'
+                        )
+                    fi
+                    _arguments $sub_flags \
+                        '1:subcommand:(install cleanup create list remove export import)'
+                    ;;
+                tap)
+                    _arguments \
+                        '--refresh[Advance the pin to current HEAD]' \
+                        '--all[With --refresh: walk every registered tap]' \
+                        '--pin[Explicitly pin <slug> to <sha>]' \
+                        '--repo[Point the tap at owner/exact-repo (no homebrew- prefix)]:owner/exact-repo:' \
+                        '--host[Register the tap on a non-GitHub forge (e.g. gitlab.com)]:forge-host:' \
+                        '--forge[Pin the provider for a custom-domain host]:provider:(github gitlab gitea gogs)' \
+                        '--url[Derive (host, owner, repo) from a full repo URL]:repo-url:' \
+                        '--force[Rebind an existing tap to a new --repo target]' \
+                        '(--yes -y)'{--yes,-y}'[Confirm --refresh --all apply]' \
+                        '--json[Emit refresh-all diff as JSON]' \
+                        '--dry-run[Show what would change without saving it]' \
+                        '*::slug:'
+                    ;;
+                doctor)
+                    _arguments \
+                        '--fix[Apply safe-class fixers; with <id>, only that class]::fix-id:(stale_lock orphaned_store broken_symlinks)' \
+                        '--dry-run[Preview the fix plan without applying]' \
+                        '--post-install-status[Report post_install state per keg]'
+                    ;;
+            esac
+            ;;
+    esac
+}
+
+# When sourced via `eval`, register the completion with the running shell.
+# When placed in fpath as `_malt`, the `#compdef` line above handles it and
+# this call is harmless.
+compdef _malt malt mt 2>/dev/null || true
