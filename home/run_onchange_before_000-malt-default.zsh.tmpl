@@ -1,31 +1,9 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/zsh
 ###############################################################################
-# MacPorts installs
-###############################################################################
-{{ if eq .chezmoi.arch "amd64" -}}
-# {{   range .brew.default.ports }}
-# port install {{ . | trim }}
-# {{   end -}}
-# {{   if eq .chezmoi.username "st_lim" -}}
-# {{     range .brew.dev.ports }}
-# port install {{ . | trim }}
-# {{     end -}} 
-# {{   end -}}
-{{   range .brew.default.brews -}}
-brew {{ . | trim | quote }}
-{{   end -}}
-{{   if eq .chezmoi.username "st_lim" -}}
-{{     range .brew.dev.brews -}}
-brew {{ . | trim | quote }}
-{{     end -}}
-{{   end -}}
-{{ end -}}
-
-###############################################################################
 # Malt bundle installs
 ###############################################################################
-cat > /tmp/Brewfile <<EOF
+cat > /tmp/Brewfile <<EOF1
 {{ range .brew.default.taps -}}
 tap {{ . | trim | quote }}
 {{ end -}}
@@ -54,15 +32,44 @@ cask {{ . | trim | quote }}
 cask {{ . | trim | quote }}
 {{   end -}}
 {{ end -}}
-EOF
+EOF1
 malt bundle install /tmp/Brewfile
+
+###############################################################################
+# amd64 installs
+###############################################################################
+{{ if eq .chezmoi.arch "amd64" -}}
+# trust taps
+{{ range .brew.default.taps -}}
+brew trust {{ . | trim }}
+{{ end -}}
+{{ if eq .chezmoi.username "st_lim" -}}
+{{   range .brew.dev.taps -}}
+brew trust {{ . | trim }}
+{{   end -}}
+{{ end -}}
+
+brew bundle --file=- <<EOF2
+{{ range .brew.default.brews -}}
+brew {{ . | trim | quote }}
+{{ end -}}
+{{ if eq .chezmoi.username "st_lim" -}}
+{{   range .brew.dev.brews -}}
+brew {{ . | trim | quote }}
+{{   end -}}
+{{ end -}}
+EOF2
+{{ end -}}
+
 ###############################################################################
 # Mac Apple Store
 ###############################################################################
-cat > /tmp/MAS <<EOF
+{{ if (and (hasKey .brew.default "mas") (.brew.default.mas) (gt (len .brew.default.mas) 0)) -}}
+cat > /tmp/MAS <<EOF3
 {{ range .brew.default.mas -}}
 mas {{ .keyname | trim | quote }}, id: {{- .keyid | trim }}
 {{ end -}}
-EOF
+EOF3
 malt bundle install /tmp/MAS
+{{ end -}}
 {{ end -}}

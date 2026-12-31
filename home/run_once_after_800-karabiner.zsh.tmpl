@@ -2,10 +2,21 @@
 #!/bin/zsh
 
 if [[ ! -d /Applications/.Karabiner-VirtualHIDDevice-Manager.app ]]; then
-  curl -s https://api.github.com/repos/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest \
-    | jq -r '.assets[] | select(.name | test("\\.pkg$")) | .browser_download_url' \
-    | xargs curl -LJO
-  open Karabiner-DriverKit-VirtualHIDDevice*.pkg
+  if [[ ! -f Karabiner-DriverKit-VirtualHIDDevice*.pkg ]]; then
+    curl -s https://api.github.com/repos/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/latest \
+      | jq -r '.assets[] | select(.name | test("\\.pkg$")) | .browser_download_url' \
+      | xargs curl -LJO
+  fi
+  INSTALLED=$(pkgutil --pkgs | grep org.pqrs.Karabiner-DriverKit-VirtualHIDDevice)
+  if [[ -n "${INSTALLED}" ]]; then
+    INSTALLED_VER=$(pkgutil --pkg-info org.pqrs.Karabiner-DriverKit-VirtualHIDDevice | grep version | cut -w -f2)
+    FOUND_PKG=$(print -l Karabiner-DriverKit-VirtualHIDDevice*.pkg)
+    FOUND_VER="${${FOUND_PKG%.pkg}##*-}"
+    if [[ -z "$INSTALLED_VER" || $INSTALLED_VER != $FOUND_VER ]]; then
+      echo "Installing: ${FOUND_PKG}"
+      sudo installer -pkg ${FOUND_PKG} -target /
+    fi
+  fi
 fi
 
 echo "####################################################################################################"
@@ -30,18 +41,20 @@ if [[ "${CSR_STATUS}" == "disabled." ]]; then
   /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
 fi
 
-if [[ -f ${HOME}/.config/kanata/kanata.kbd ]]; then
-  VALID=$(kanata --cfg ${HOME}/.config/kanata/kanata.kbd --check | grep "config file is valid")
-  [[ -z ${VALID} ]] && echo "Config file is not valid" && exit 0
-fi
-
-for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
-  echo "Copying from ${myfile}"
-  echo "####################################################################################################"
-  if [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]]; then
-    sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
-      /Library/LaunchDaemons/${myfile}.plist
-    sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
+if [[ -f $(which kanata) ]]; then
+  if [[ -f ${HOME}/.config/kanata/kanata.kbd ]]; then
+    VALID=$(kanata --cfg ${HOME}/.config/kanata/kanata.kbd --check | grep "config file is valid")
+    [[ -z ${VALID} ]] && echo "Config file is not valid" && exit 0
   fi
-done
+
+  for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
+    echo "Copying from ${myfile}"
+    echo "####################################################################################################"
+    if [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]]; then
+      sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
+        /Library/LaunchDaemons/${myfile}.plist
+      sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
+    fi
+  done
+fi
 {{ end -}}

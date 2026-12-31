@@ -2,15 +2,17 @@
 #!/bin/zsh
 
 {{ if eq .chezmoi.arch "arm64" -}}
-if [[ ! -d "${HOMEBREW_HOME}/Caskroom" ]]; then
+if [[ ! -d "/opt/homebrew/Caskroom" ]]; then
   NONINTERACTIVE=1 \
     bash -c \
     "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval $(${HOMEBREW_HOME}/bin/brew shellenv)
+  eval $(/opt/homebrew/bin/brew shellenv)
 fi
 {{ else if eq .chezmoi.arch "amd64" -}}
-  # Install the intelbrew
-  curl -fsSL https://intelbrew.sh | bash
+  if [[ ! -d /usr/local || ! -d /usr/local/bin || ! -f /usr/local/bin/port ]]; then
+    # Install the intelbrew
+    curl -fsSL https://intelbrew.sh | bash
+  fi
   # We need to know which version of MacOS
   major=$(sw_vers -productVersion | cut -d. -f1)
   echo "$major"  # 26 = Tahoe, 27 = Golden Gate
@@ -18,11 +20,6 @@ fi
   if [[ $major == 26 ]]; then
     major_vers="Tahoe"
   fi
-  # Install macports
-  curl -s https://api.github.com/repos/macports/macports-base/releases/latest \
-    | jq -r ".assets[] | select(.name | test(\"${major_vers}.pkg$\")) | .browser_download_url" \
-    | xargs curl -LJO
-  sudo installer -pkg MacPorts-*-${major_vers}.pkg -target /
 {{ end -}}
 MALT_BIN_HOME=/usr/local
 if [[ ! -f ${MALT_BIN_HOME}/bin/malt ]]; then

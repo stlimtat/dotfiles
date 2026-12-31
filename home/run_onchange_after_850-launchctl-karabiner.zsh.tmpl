@@ -36,12 +36,21 @@ for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
   echo "####################################################################################################"
   STATUS=$(launchctl print system/${myfile} | grep state | head -n1 | cut -d= -f2)
   if [[ "${STATUS}" != "running" ]]; then
+    echo "Current ${myfile} status: ${STATUS}"
+    if [[ "${STATUS}" == " spawn scheduled" ]]; then
+      # csrutil not activated
+      echo "Need activation of Karabiner"
+    fi
     sudo launchctl enable system/${myfile} > /dev/null 2>&1
-    sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
-    sudo rm -rf /tmp/${myfile}.*
-    sleep 5
-    sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
-    bat /tmp/${myfile}.*
+    if [[ -f /Library/LaunchDaemons/${myfile}.plist ]]; then
+      sudo launchctl bootout system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
+      sudo rm -rf /tmp/${myfile}.* > /dev/null 2>&1
+      sleep 5
+      sudo launchctl bootstrap system /Library/LaunchDaemons/${myfile}.plist > /dev/null 2>&1
+      [[ -f /tmp/${myfile}.out || -f /tmp/${myfile}.err ]] && \
+        cat /tmp/${myfile}.* || \
+        echo "${myfile} not running"
+    fi
   fi
 done
 {{ end -}}
