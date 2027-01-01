@@ -97,8 +97,8 @@
   . (tap-hold-release-keys $tap-time $hold-time (multi . @tap) (multi rsft ralt) $right-hand-keys)
   / (tap-hold-release-keys $tap-time $hold-time (multi / @tap) (multi rsft rctl) $right-hand-keys)
 
-  ls (tap-hold-release-keys $tap-time $hold-time (multi S-9 @tap) lsft $left-hand-keys)
-  rs (tap-hold-release-keys $tap-time $hold-time (multi S-0 @tap) rsft $right-hand-keys)
+  lsf (tap-hold-release-keys $tap-time $hold-time (multi S-9 @tap) lsft $left-hand-keys)
+  rsf (tap-hold-release-keys $tap-time $hold-time (multi S-0 @tap) rsft $right-hand-keys)
 
   num (layer-toggle numbers)
   sym (layer-toggle symbols)
@@ -118,7 +118,7 @@
   grv    1      2      3      4      5      6      7      8      9      0      -      =      bspc
   tab    @q     @w     @e     @r     @t     @y     @u     @i     @o     @p     [      ]      \
   bspc   @a     @s     @d     @f     @g     @h     @j     @k     @l     @;     '      ret
-  @ls    @z     @x     @c     @v     b      n      @m     @,     @.     @/     @rs    up
+  @lsf   @z     @x     @c     @v     b      n      @m     @,     @.     @/     @rsf   up
   fn     lctl   lalt   lmet          spc                  rmet   ralt   left   down   rght
 )
 (deflayer nomods 
