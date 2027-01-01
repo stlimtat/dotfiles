@@ -70,14 +70,14 @@
     (on-idle-fakekey to-base tap 20)
   )
 
-  q (tap-hold-release-keys $tap-time $hold-time (multi q @tap) C-lalt $left-hand-keys)
-  w (tap-hold-release-keys $tap-time $hold-time (multi w @tap) C-lmet $left-hand-keys)
-  e (tap-hold-release-keys $tap-time $hold-time (multi e @tap) A-lmet $left-hand-keys)
-  r (tap-hold-release-keys $tap-time $hold-time (multi r @tap) C-A-lmet $left-hand-keys)
-  u (tap-hold-release-keys $tap-time $hold-time (multi u @tap) C-RA-rmet $right-hand-keys)
-  i (tap-hold-release-keys $tap-time $hold-time (multi i @tap) RA-rmet $right-hand-keys)
-  o (tap-hold-release-keys $tap-time $hold-time (multi o @tap) C-rmet $right-hand-keys)
-  p (tap-hold-release-keys $tap-time $hold-time (multi p @tap) C-ralt $right-hand-keys)
+  q (tap-hold-release-keys $tap-time $hold-time (multi q @tap) (multi lctl lalt) $left-hand-keys)
+  w (tap-hold-release-keys $tap-time $hold-time (multi w @tap) (multi lctl lmet) $left-hand-keys)
+  e (tap-hold-release-keys $tap-time $hold-time (multi e @tap) (multi lalt lmet) $left-hand-keys)
+  r (tap-hold-release-keys $tap-time $hold-time (multi r @tap) (multi lctl lalt lmet) $left-hand-keys)
+  u (tap-hold-release-keys $tap-time $hold-time (multi u @tap) (multi rctl ralt rmet) $right-hand-keys)
+  i (tap-hold-release-keys $tap-time $hold-time (multi i @tap) (multi ralt rmet) $right-hand-keys)
+  o (tap-hold-release-keys $tap-time $hold-time (multi o @tap) (multi rctl rmet) $right-hand-keys)
+  p (tap-hold-release-keys $tap-time $hold-time (multi p @tap) (multi rctl ralt) $right-hand-keys)
   
   a (tap-hold-release-keys $tap-time $hold-time (multi a @tap) lctl $left-hand-keys)
   s (tap-hold-release-keys $tap-time $hold-time (multi s @tap) lalt $left-hand-keys)
@@ -88,14 +88,17 @@
   l (tap-hold-release-keys $tap-time $hold-time (multi l @tap) ralt $right-hand-keys)
   ; (tap-hold-release-keys $tap-time $hold-time (multi ; @tap) rctl $right-hand-keys)
 
-  z (tap-hold-release-keys $tap-time $hold-time (multi z @tap) S-lctl $left-hand-keys)
-  x (tap-hold-release-keys $tap-time $hold-time (multi x @tap) S-lalt $left-hand-keys)
-  c (tap-hold-release-keys $tap-time $hold-time (multi c @tap) S-lmet $left-hand-keys)
-  v (tap-hold-release-keys $tap-time $hold-time (multi v @tap) S-C-lalt $left-hand-keys)
-  m (tap-hold-release-keys $tap-time $hold-time (multi m @tap) S-C-ralt $right-hand-keys)
-  , (tap-hold-release-keys $tap-time $hold-time (multi , @tap) S-rmet $right-hand-keys)
-  . (tap-hold-release-keys $tap-time $hold-time (multi . @tap) S-ralt $right-hand-keys)
-  / (tap-hold-release-keys $tap-time $hold-time (multi / @tap) S-rctl $right-hand-keys)
+  z (tap-hold-release-keys $tap-time $hold-time (multi z @tap) (multi lsft lctl) $left-hand-keys)
+  x (tap-hold-release-keys $tap-time $hold-time (multi x @tap) (multi lsft lalt) $left-hand-keys)
+  c (tap-hold-release-keys $tap-time $hold-time (multi c @tap) (multi lsft lmet) $left-hand-keys)
+  v (tap-hold-release-keys $tap-time $hold-time (multi v @tap) (multi lsft lctl lalt) $left-hand-keys)
+  m (tap-hold-release-keys $tap-time $hold-time (multi m @tap) (multi rsft rctl ralt) $right-hand-keys)
+  , (tap-hold-release-keys $tap-time $hold-time (multi , @tap) (multi rsft rmet) $right-hand-keys)
+  . (tap-hold-release-keys $tap-time $hold-time (multi . @tap) (multi rsft ralt) $right-hand-keys)
+  / (tap-hold-release-keys $tap-time $hold-time (multi / @tap) (multi rsft rctl) $right-hand-keys)
+
+  ls (tap-hold-release-keys $tap-time $hold-time (multi S-9 @tap) lsft $left-hand-keys)
+  rs (tap-hold-release-keys $tap-time $hold-time (multi S-0 @tap) rsft $right-hand-keys)
 
   num (layer-toggle numbers)
   sym (layer-toggle symbols)
@@ -115,7 +118,7 @@
   grv    1      2      3      4      5      6      7      8      9      0      -      =      bspc
   tab    @q     @w     @e     @r     @t     @y     @u     @i     @o     @p     [      ]      \
   bspc   @a     @s     @d     @f     @g     @h     @j     @k     @l     @;     '      ret
-  lsft   @z     @x     @c     @v     b      n      @m     @,     @.     @/     rsft   up
+  @ls    @z     @x     @c     @v     b      n      @m     @,     @.     @/     @rs    up
   fn     lctl   lalt   lmet          spc                  rmet   ralt   left   down   rght
 )
 (deflayer nomods 
