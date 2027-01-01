@@ -6,9 +6,15 @@
     <string>com.kanata.daemon</string>
     <key>ProgramArguments</key>
     <array>
+{{ if eq .chezmoi.os "darwin" }}
+{{   if eq .chezmoi.arch "arm64" }}
         <string>/opt/malt/bin/kanata</string>
+{{   else if eq .chezmoi.arch "amd64" }}
+        <string>/usr/local/bin/kanata</string>
+{{   end }}
+{{ end }}
         <string>--cfg</string>
-        <string>/Users/st_lim/.config/kanata/kanata.kbd</string>
+        <string>{{ .chezmoi.homeDir }}/.config/kanata/kanata.kbd</string>
     </array>
     <key>RunAtLoad</key>
     <true/>

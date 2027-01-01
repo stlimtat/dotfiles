@@ -20,17 +20,28 @@ CSR_STATUS=$(csrutil status | cut -w -f5)
 echo "Current System Integrity Protection Configuration: ${CSR_STATUS}"
 echo "###################################################################################################"
 if [[ "${CSR_STATUS}" == "disabled." ]]; then
-  /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager activate
+  /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager deactivate
+  sleep 5
+  /Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager forceActivate
+  sudo sh -c '/Library/Application\ Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon & \
+    PID=$!; \
+    sleep 3; \
+    kill $PID'
+  BOUND=$(tail -n 20 /var/log/karabiner/*.log | grep "server: bound")
+  if [[ -n "${BOUND}" ]]; then
+    echo "Activation seems to have failed.  Not able to bind."
+    exit 0
+  fi
 fi
-
 
 for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
   echo "Copying from ${myfile}"
   echo "####################################################################################################"
   if [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]]; then
-    sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
-      /Library/LaunchDaemons/${myfile}.plist
+    cat {{ .chezmoi.workingTree }}/etc/${myfile}.plist.tmpl | chezmoi execute-template \
+      > /Library/LaunchDaemons/${myfile}.plist
     sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
+    sudo chmod 644 /Library/LaunchDaemons/${myfile}.plist
   fi
   echo "launchctl enable/bootout/bootstrap ${myfile}"
   echo "####################################################################################################"

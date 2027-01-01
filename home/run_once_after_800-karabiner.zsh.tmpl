@@ -46,15 +46,5 @@ if [[ -f $(which kanata) ]]; then
     VALID=$(kanata --cfg ${HOME}/.config/kanata/kanata.kbd --check | grep "config file is valid")
     [[ -z ${VALID} ]] && echo "Config file is not valid" && exit 0
   fi
-
-  for myfile in org.pqrs.Karabiner-VirtualHIDDevice-Daemon com.kanata.daemon ; do
-    echo "Copying from ${myfile}"
-    echo "####################################################################################################"
-    if [[ ! -f /Library/LaunchDaemons/${myfile}.plist ]]; then
-      sudo cp {{ .chezmoi.workingTree }}/etc/${myfile}.plist \
-        /Library/LaunchDaemons/${myfile}.plist
-      sudo chown root:wheel /Library/LaunchDaemons/${myfile}.plist
-    fi
-  done
 fi
 {{ end -}}
